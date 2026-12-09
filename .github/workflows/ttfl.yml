@@ -31,22 +31,21 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Donnees (branche donnees)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: donnees
           path: data
 
       - name: Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
 
       - name: Modules
-        run: pip install -r requirements.txt
+        run: pip install nba_api pandas numpy requests tzdata pypdf
 
       - name: Mise a jour TTFL
         env:
