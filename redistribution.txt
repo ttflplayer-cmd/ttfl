@@ -1,0 +1,37 @@
+MODELE RETENU : effet par equipe. Chaque joueur cle absent (20 min et plus) ajoute +1.5 point TTFL a chacun de ses coequipiers.
+  Mesure interne sur les box scores : +1.63 point par absent (reference, non utilisee ; le reglage vient du backtest).
+  Les taux par poste et par role ci-dessous sont donnes pour information : le backtest ne les confirme pas (correlation de rang proche de 0).
+
+OU VONT LES MINUTES ET LES POINTS D'UN JOUEUR CLE ABSENT ? (mesure interne sur les box scores, chaque joueur est compare a lui-meme)
+Un joueur cle absent joue en moyenne 27 minutes et marque 22 points TTFL. Gain moyen d'un coequipier PAR joueur cle absent :
+  minutes du coequipier  joueurs/equipe  son TTFL  minutes gagnees  points TTFL gagnes  en % de son score
+  moins de 12 min                   1.2       5.0        +2.51 +/-0.09         +1.55 +/-0.10         +31.3 %
+  12 a 18 min                       2.0       9.6        +2.86 +/-0.08         +2.19 +/-0.10         +22.7 %
+  18 a 24 min                       2.5      14.2        +2.18 +/-0.06         +1.76 +/-0.10         +12.4 %
+  24 a 30 min                       2.7      19.9        +1.25 +/-0.06         +1.33 +/-0.12          +6.7 %
+  30 min et plus                    2.2      30.2        +0.58 +/-0.07         +1.20 +/-0.17          +4.0 %
+  TOTAL de l'equipe : +18.7 minutes regagnees (pour 27 liberees) et +16.8 points TTFL (pour 22 perdus), soit 76 % des points de l'absent.
+  Modele actuel : +1.5 point x 9.3 joueurs de 12 minutes et plus = +14.0 points TTFL par joueur cle absent, repartis de facon egale.
+  Ces mesures sont faites sur les memes donnees que l'ajustement (en echantillon) : elles donnent la FORME de l'effet (comment il varie avec les minutes) plus surement que son niveau, que le backtest a valide.
+
+Redistribution quand un joueur cle (>= 20 min) est absent, mesuree sur 33069 lignes joueur-match et 5633 absences (2025-26 + 2026-27 en cours).
+Points TTFL recuperes par un coequipier, par point TTFL de l'absent (pour un receveur moyen de sa categorie) :
+  titulaires : meme poste +0.018   autre poste +0.012   (9718 lignes touchees par une absence)
+  rotation   : meme poste +0.023   autre poste +0.013   (16758 lignes touchees par une absence)
+  erreur-type indicative (tous) : meme poste 0.004, autre poste 0.003
+Recuperation totale indicative des coequipiers ensemble : 70 % des points de l'absent
+
+Duos mesures (score du coequipier SANS le joueur cle moins AVEC lui ; 6 matchs sans lui minimum).
+Mesures brutes et bruitees : l'effet retenu pour la projection est melange avec la regle generale (15 matchs de poids).
+  Ivica Zubac absent -> Kawhi Leonard (LAC) : +25.4 points (6 matchs sans lui)
+  Rudy Gobert absent -> Joan Beringer (MIN) : +23.7 points (8 matchs sans lui)
+  Jalen Duren absent -> Paul Reed (DET) : +19.6 points (12 matchs sans lui)
+  Domantas Sabonis absent -> Maxime Raynaud (SAC) : +17.9 points (62 matchs sans lui)
+  Michael Porter Jr. absent -> Josh Minott (BKN) : +17.6 points (10 matchs sans lui)
+  Blake Hinson absent -> Brice Sensabaugh (UTA) : +16.7 points (12 matchs sans lui)
+  Cade Cunningham absent -> Isaiah Joe (DET) : +16.4 points (7 matchs sans lui)
+  Jaylen Wells absent -> Olivier-Maxence Prosper (MEM) : +16.4 points (8 matchs sans lui)
+  Chet Holmgren absent -> Jaylin Williams (OKC) : +16.0 points (9 matchs sans lui)
+  Rudy Gobert absent -> Terrence Shannon Jr (MIN) : +15.6 points (6 matchs sans lui)
+  Tyrese Maxey absent -> Cameron Payne (PHI) : +15.4 points (10 matchs sans lui)
+  Kristaps Porziņģis absent -> Nate Williams (GSW) : +14.8 points (8 matchs sans lui)
