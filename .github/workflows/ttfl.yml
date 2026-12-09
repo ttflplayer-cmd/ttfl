@@ -26,9 +26,8 @@ jobs:
   maj:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      ok: ${{ steps.page.outputs.ok }}
     steps:
       - name: Code
         uses: actions/checkout@v5
@@ -87,7 +86,14 @@ jobs:
         with:
           path: site
 
+  publier:                       # publication dans un job separe (methode recommandee par GitHub)
+    needs: maj
+    if: needs.maj.outputs.ok == '1'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Publication
         id: deploy
-        if: steps.page.outputs.ok == '1'
         uses: actions/deploy-pages@v4
