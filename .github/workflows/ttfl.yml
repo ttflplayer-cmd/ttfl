@@ -1,0 +1,94 @@
+# Mise a jour automatique de la page TTFL sur GitHub (gratuit pour un depot public).
+# Chaque heure, "python ttfl.py auto" decide seul quoi faire (memes regles que sur le telephone, heure de Paris) :
+#   9 h : mise a jour complete ; puis legere chaque heure jusqu'au 1er match (minuit au plus tard) ; 9 h et 17 h quoi qu'il arrive.
+# Les donnees sont gardees dans la branche "donnees" du depot ; la page est publiee sur GitHub Pages.
+name: TTFL
+
+on:
+  schedule:
+    - cron: "7 * * * *"          # chaque heure a :07 (heure UTC ; ttfl.py raisonne en heure de Paris)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto (regles normales), complete ou legere"
+        default: "auto"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ttfl
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Code
+        uses: actions/checkout@v4
+
+      - name: Donnees (branche donnees)
+        uses: actions/checkout@v4
+        with:
+          ref: donnees
+          path: data
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Modules
+        run: pip install -r requirements.txt
+
+      - name: Mise a jour TTFL
+        env:
+          TZ: Europe/Paris
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          if [ "$MODE" = "auto" ]; then
+            python -u ttfl.py auto 2>&1 | tee -a data/auto.log
+          else
+            python -u ttfl.py auto --force "$MODE" 2>&1 | tee -a data/auto.log
+          fi
+
+      - name: Sauvegarde des donnees
+        if: always()
+        run: |
+          cd data
+          rm -f auto.lock picks.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Donnees inchangees"; exit 0; fi
+          OLD=$(git rev-parse HEAD)
+          git commit -q --amend -m "Donnees TTFL"
+          git push -q --force-with-lease=refs/heads/donnees:$OLD origin HEAD:refs/heads/donnees \
+            || echo "Donnees envoyees entre-temps depuis le telephone : on garde les siennes"
+
+      - name: Page
+        id: page
+        run: |
+          if [ -f ttfl_dashboard.html ]; then
+            mkdir -p site && cp ttfl_dashboard.html site/index.html && echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Rien a publier a cette heure-ci (la page en ligne reste celle du dernier passage)"
+          fi
+
+      - name: Envoi de la page
+        if: steps.page.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publication
+        id: deploy
+        if: steps.page.outputs.ok == '1'
+        uses: actions/deploy-pages@v4

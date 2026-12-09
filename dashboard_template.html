@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TTFL – choix du soir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8ECF2; --panel:#FFFFFF; --soft:#F2F5FA; --ink:#0E1B36; --ink2:#4A5672; --line:#CBD3E0;
+  --bar:#0E1B36; --court:#E4572E; --teal:#12756F; --bad:#B42318; --on-court:#fff;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0F1521; --panel:#182131; --soft:#1F2A3D; --ink:#E9EEF7; --ink2:#9DABC4; --line:#2C3850; --bar:#070B13; --court:#FF7A4D; --teal:#4CC2B8; --bad:#FF8A7E; --on-court:#1A0E08}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.4 var(--body);font-variant-numeric:tabular-nums}
+body.lock{overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--court);outline-offset:2px}
+.h{color:#0E1B36}                       /* texte sombre sur toutes les cases colorées par la heat map */
+
+/* ---------- barre du haut (collante) ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--bar);color:#fff}
+.topbar{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px}
+.brand{font:700 20px var(--display);letter-spacing:.02em;margin-right:auto;color:#fff;flex:0 1 auto}
+.nav{width:44px;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
+.nav:disabled{opacity:.3}
+#dayInput{height:44px;border:0;border-radius:6px;padding:0 8px;background:#fff;color:#0E1B36;font:600 17px var(--display);flex:1 1 130px;min-width:0;max-width:190px}
+
+main{max-width:1100px;margin:0 auto;padding:12px 12px 80px}
+h1{margin:6px 0 0;font:700 28px/1.1 var(--display)}
+.sub1{color:var(--ink2);font-size:14px;margin:2px 0 8px}
+.banner{margin:22px 0 10px;padding:8px 10px;border-left:4px solid #C98A1B;background:#FBF1DC;color:#5C3A04;font-size:13.5px;border-radius:0 4px 4px 0}
+.note{margin:6px 0 10px;padding:8px 10px;border-left:4px solid var(--bad);background:#FBE4E1;color:#7A1A10;font-size:13.5px}
+
+.secs{margin:4px 0 12px}
+.scroll-x{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.scroll-x::-webkit-scrollbar{display:none}
+.dchip{flex:0 0 auto;min-width:72px;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:center;font:600 16px/1.1 var(--display)}
+.dchip small{display:block;font:500 12px var(--body);color:var(--ink2);margin-top:2px}
+.dchip[aria-pressed="true"]{background:var(--court);border-color:var(--court);color:var(--on-court)}
+.dchip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.game{flex:0 0 auto;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:left;line-height:1.15}
+.game b{font:700 17px var(--display);display:block}
+.game small{font-size:12px;color:var(--ink2)}
+.game .b2b{display:inline-block;margin-left:4px;font:700 10.5px var(--body);background:#FBE3DA;color:#8A2A0E;border-radius:3px;padding:0 4px}
+.game[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.game[aria-pressed="true"] small{color:inherit;opacity:.8}
+
+/* ---------- filtres ---------- */
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:8px;margin:2px 0 8px}
+.tools input,.tools select{height:44px;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:0 10px;min-width:0}
+.pills{display:flex;gap:6px;padding-bottom:6px}
+#pillsPos .pill{flex:1 1 0;padding:0 6px}
+#pillsFilt{flex-wrap:wrap}
+#pillsFilt .pill{flex:1 1 auto;padding:0 8px;font-size:clamp(12px,3.4vw,14.5px)}
+.pill{flex:0 0 auto;height:38px;padding:0 11px;border:1.5px solid var(--line);background:var(--panel);border-radius:19px;cursor:pointer;font-weight:500;font-size:14.5px;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.count{color:var(--ink2);font-size:13.5px;margin:2px 2px 8px}
+
+/* ---------- cartes joueurs ---------- */
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px 11px;cursor:pointer}
+.card:active{background:var(--soft)}
+.c1{display:flex;gap:10px;align-items:center}
+.rk{flex:0 0 auto;width:26px;text-align:center;font:600 15px var(--display);color:var(--ink2)}
+.who{flex:1 1 auto;min-width:0}
+.nm{font:700 20px/1.15 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.sub{font-size:13px;color:var(--ink2)}
+.proj{flex:0 0 auto;min-width:64px;text-align:center;border-radius:8px;padding:3px 8px 4px;font:700 28px/1.05 var(--display)}
+.proj small{display:block;font:600 10.5px var(--body);letter-spacing:.03em;opacity:.75}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.st{font:600 12px var(--body);padding:2px 7px;border-radius:4px}
+.st.out{background:var(--bad);color:#fff}
+.st.warn{background:#FBEBC8;color:#6B3F04}
+.st.ok{background:#D5EFE9;color:#0B4F4A}
+.st.lock{background:var(--ink);color:var(--bg)}
+.st.info{background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.stats div{border-radius:6px;padding:4px 2px;text-align:center;line-height:1.1}
+.stats span{display:block;font-size:11.5px;opacity:.8}
+.stats b{font:700 19px var(--display)}
+.stats small{display:block;font-size:10.5px;opacity:.7;margin-top:1px}
+.strip{display:flex;gap:2px;margin-top:9px}
+.strip i{flex:1 1 0;height:16px;border-radius:2px}
+.ctx{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ctx span{font-size:12.5px;padding:2px 8px;border-radius:12px}
+.mates{display:grid;gap:7px;margin-top:8px}
+.mate{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 58px;gap:8px;align-items:center;font-size:14.5px}
+.mate .mn2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate em{font-style:normal;font-size:11px;color:var(--ink2);margin-left:4px}
+.mate .bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.mate .bar i{display:block;height:100%;background:var(--court)}
+.mate b{text-align:right;font:700 15px var(--display)}
+.mate.me .mn2{font-weight:700}
+.resline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:7px 0 0 36px;font-size:13.5px;color:var(--ink2)}
+.resline b{color:var(--ink)}
+.gap{font:700 14px var(--display);padding:1px 9px;border-radius:10px}
+.gap.up{background:#D5EFE9;color:#0B4F4A}
+.gap.down{background:#FBE0DC;color:#8A1F14}
+.proj.dnpbox{background:var(--soft);color:var(--ink2);font-size:22px;padding-top:7px}
+.sub1 b{color:var(--ink)}
+.empty{padding:30px 10px;text-align:center;color:var(--ink2);grid-column:1/-1}
+
+details.sec{margin-top:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px}
+details.sec>summary{padding:14px;font:700 20px var(--display);cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.sec>summary::after{content:"＋";color:var(--ink2)}
+details.sec[open]>summary::after{content:"－"}
+details.sec .in{padding:0 14px 14px;overflow-x:auto}
+details.sec p{margin:0 0 10px;color:var(--ink2);font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{font:600 14px var(--display);cursor:pointer;color:var(--ink2)}
+td.t{text-align:left}
+td.t small{display:block;font-size:11.5px;color:var(--ink2)}
+td.c{font:600 17px var(--display)}
+td.c small{font:500 11.5px var(--body);margin-left:4px}
+
+/* ---------- fiche joueur plein écran ---------- */
+#sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+#sheet[hidden]{display:none}
+.sbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bar);color:#fff}
+.sbar b{font:700 19px var(--display);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar button{width:44px;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+.sbody{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+.sbody h3{font:700 19px var(--display);margin:22px 0 8px}
+.hero{display:flex;gap:12px;align-items:center}
+.hero .proj{font-size:40px;min-width:92px;padding:6px 10px}
+.hero .t1{font:700 24px/1.1 var(--display)}
+.eqn{margin:12px 0 0;font:500 16px var(--display);color:var(--ink2)}
+.eqn b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+.kv div{border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;line-height:1.15}
+.kv div.now{border-color:var(--court);box-shadow:inset 0 0 0 1px var(--court)}
+.kv b{font:700 22px var(--display);display:block}
+.kv span{font-size:12px;color:var(--ink2)}
+.seas{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 6px}
+.seas b{font:700 20px var(--display)}
+.seas span{font-size:13px;color:var(--ink2);text-align:right}
+.lg{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:7px 10px;margin-bottom:6px}
+.l1{display:flex;align-items:center;gap:10px}
+.l1 .d{font:600 16px var(--display);flex:1}
+.l1 .mn{font-size:13px;color:var(--ink2)}
+.l1 .sc{min-width:46px;text-align:center;border-radius:6px;padding:1px 6px;font:700 22px var(--display)}
+.l2{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:5px;text-align:center}
+.l2 span{font-size:11px;color:var(--ink2);line-height:1.1}
+.l2 b{display:block;font:700 17px var(--display);color:var(--ink)}
+.l3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--ink2)}
+.l3 b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:8px;margin:18px 0 4px}
+.tabs button{flex:1;height:44px;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;font:700 17px var(--display);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lg.dnp{display:flex;justify-content:space-between;align-items:center;background:var(--soft);color:var(--ink2);border-left-color:var(--ink2)}
+.lg.dnp .d{font:600 16px var(--display)}
+.lg.dnp .dn{font:700 15px var(--display);letter-spacing:.06em}
+.hint{font-size:13px;color:var(--ink2)}
+code{background:var(--soft);padding:1px 5px;border-radius:3px}
+
+/* ---------- menu, pages Stats et Moyenne postes vs. ---------- */
+a.nav{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:24px;line-height:1}
+.nav[hidden]{display:none}
+.dayctl{display:contents}
+.dayctl[hidden]{display:none}
+#prevDay{margin-left:auto}
+.page[hidden]{display:none}
+.tpc{display:flex;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin-bottom:10px;cursor:pointer}
+.tpc .rkc{flex:0 0 48px;text-align:center}
+.tpc .rk{font:800 34px/1 var(--display);display:block}
+.tpc .lb{display:block;margin-top:6px;font:700 11px var(--body);padding:3px 2px;border-radius:5px;letter-spacing:.02em}
+.tpc .lb.ev{background:#D5EFE9;color:#0B4F4A}.tpc .lb.so{background:var(--soft);color:var(--ink2);border:1px solid var(--line)}.tpc .lb.di{background:#FBEBC8;color:#6B3F04}
+.tpc .bd{flex:1;min-width:0}
+.tpc .nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.tpc .nm b{font:700 20px var(--display)}.tpc .nm span{font-size:13.5px;color:var(--ink2)}
+.tpc .kv{margin-top:8px}.tpc .kv b{font-size:20px}.tpc .kv span{display:block;line-height:1.2}.tpc .kv span.n{font-size:11px}.tpc .kv div{padding:6px 5px;min-width:0}
+.tpc .tcom{font-size:15px;line-height:1.35;margin:8px 0 0}.tpc .topt{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.tpc .bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#topQ{margin-top:16px}#topQ .tq{background:var(--panel);border:1.5px dashed var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:15px}
+@media (max-width:360px){.tpc .rkc{flex-basis:40px}.tpc .rk{font-size:28px}}
+@media (max-width:340px){.tpc{flex-direction:column;gap:6px}.tpc .rkc{flex:none;display:flex;align-items:center;gap:10px;text-align:left}.tpc .rkc .lb{margin-top:0;padding:3px 9px}}
+.pld{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.pld h3{margin:0 0 6px;font:700 18px var(--display)}.pld h3 small{font:500 13.5px var(--body);color:var(--ink2);margin-left:6px}
+.plr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.plr:first-of-type{border-top:0}
+.plr .pn{flex:1;min-width:0;cursor:pointer}.plr .pn b{font-weight:700}.plr .pn span{display:block;font-size:13px;color:var(--ink2)}
+.plr .pv{font:800 20px var(--display);min-width:44px;text-align:right}
+.plr .pn .st{display:inline-block;width:auto;margin:2px 4px 0 0;font-size:12px;padding:1px 6px}
+.plr.pick{background:#D5EFE9;border-radius:8px;padding:8px;border-top:0;margin-bottom:4px}.plr.pick .pv{color:#0B4F4A}
+.plx{flex:0 0 auto;border:1.5px solid var(--line);background:var(--soft);border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;color:var(--ink2)}
+.pltot{font:700 17px var(--body);margin:4px 0 12px}
+#plExcl{margin-top:14px}#plExcl button{margin:0 6px 6px 0}
+.menu{display:grid;gap:12px;margin-top:16px}
+.mcard{display:flex;align-items:center;gap:12px;min-height:92px;padding:14px 16px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.mcard:active{background:var(--soft)}
+.mcard b{display:block;font:700 26px/1.1 var(--display)}
+.mcard .d{display:block;color:var(--ink2);font-size:14px;margin-top:4px}
+.mn{margin-left:auto;text-align:right;font:600 14px var(--display);color:var(--ink2);white-space:nowrap;padding-left:6px}
+.mn::after{content:" ›";font-size:20px;color:var(--court)}
+main.tight{padding-left:6px;padding-right:6px}
+main.tight>h1,main.tight>.sub1,main.tight>.count,main.tight>.hint{margin-left:6px;margin-right:6px}
+#pageStats .tools{grid-template-columns:minmax(0,1fr) 118px}
+#stFilt{align-items:center}
+#stFiltBtn{display:contents}
+.pillsel{height:38px;border:1.5px solid var(--line);background:var(--panel);border-radius:19px;padding:0 10px;font-size:clamp(12px,3.4vw,14.5px);flex:1 1 auto;min-width:0}
+.stt{table-layout:fixed}
+.stt col.cp{width:30px}.stt col.ct{width:40px}.stt col.cn{width:34px}.stt col.cs{width:52px}.stt col.cv{width:46px}
+.stt th{position:sticky;top:60px;z-index:5;background:var(--bg);padding:9px 1px;font:600 12.5px var(--display);white-space:nowrap;border-bottom:2px solid var(--line);user-select:none}
+.stt td{padding:6px 1px;vertical-align:middle;font:600 15px var(--display)}
+.stt td.n{text-align:left;padding-left:4px;font:600 14px/1.2 var(--body);overflow-wrap:anywhere}
+.stt td small{display:block;font:500 10.5px var(--body);color:var(--ink2);margin-top:1px}
+.stt td.q{font:500 13px var(--body);color:var(--ink2)}
+.stt th:first-child{text-align:left;padding-left:4px}
+.pine{font-size:13px;margin-right:2px}
+.stt tbody tr[data-id]{cursor:pointer}
+.stt tbody tr[data-id]:active{background:var(--soft)}
+.swap{margin:2px 0 8px;padding:6px 10px;border:1.5px dashed var(--court);border-radius:6px;color:var(--court);font:600 13.5px var(--display);text-align:center}
+.stteam{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+#pageInjury .tools{grid-template-columns:minmax(0,1fr) 118px}
+#ijPills{flex-wrap:wrap}
+.ijt{margin:0 0 16px}
+.ijt h2{margin:0;font:700 21px/1.2 var(--display)}
+.ijt .ijh{color:var(--ink2);font-size:13.5px;margin:1px 0 8px}
+.ijr{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px}
+.ijr.s-out{border-left-color:var(--bad)}
+.ijr.s-warn{border-left-color:#E0A526}
+.ijr.s-ok{border-left-color:#2C9C8F}
+.ijr .ijn{min-width:0}
+.ijr .ijn b{display:block;font:600 16px/1.25 var(--body)}
+.ijr .ijn span{display:block;color:var(--ink2);font-size:13.5px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.ijr .ijn span.none{font-style:italic}
+.ijr .st{flex:none;white-space:nowrap;margin-top:1px}
+.ijr .ijn em{font-style:normal;font-size:11.5px;color:var(--court);font-weight:600;margin-left:4px}
+.ijt .ijnone{color:var(--ink2);font-size:14px;padding:6px 2px}
+.kv.kv4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.theme{margin:10px 0;padding:11px 13px;border:2px solid #C8941A;border-radius:10px;background:rgba(200,148,26,.12)}
+.theme .tt{display:block;font:700 17px/1.25 var(--display)}
+.theme p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
+.theme p.small{font-size:13.5px;color:var(--ink2)}
+.theme .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.theme .tbar span{font-size:13.5px;color:var(--ink2)}
+.dchip small.th{color:#B07A00;font-weight:700}
+.dchip[aria-pressed="true"] small.th{color:#fff}
+.theme .kick{display:block;font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#9A6B00}
+@media (prefers-color-scheme:dark){.dchip small.th{color:#E8B63A}.dchip[aria-pressed="true"] small.th{color:#fff}.theme .kick{color:#E8B63A}}
+.kv4 div{padding:6px 5px}
+.kv4 span{font-size:11px;white-space:nowrap}
+#pTable th{position:sticky;top:60px;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);user-select:none}
+#heat td.all{border-right:2px solid var(--line);font-weight:800}
+.lg .who{margin-top:4px;font-size:15px;line-height:1.25}
+.lg .who span{color:var(--ink2);font-size:13px;margin-left:4px}
+td.clk{cursor:pointer;text-decoration:underline dotted rgba(0,0,0,.28);text-underline-offset:4px}
+#pTable td.c small{display:inline}
+#pTable td.all{border-right:2px solid var(--line);font-weight:800}
+@media (max-width:480px){#pTable td.c small,#heat td.c small{display:block;margin:0}#pTable td.c,#heat td.c{padding:6px 3px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <a class="nav" id="homeBtn" href="#accueil" aria-label="Retour à l'accueil" hidden>⌂</a>
+    <span class="brand" id="brand">TTFL</span>
+    <span class="dayctl" id="dayCtl" hidden>
+      <button class="nav" id="prevDay" aria-label="Jour précédent">◀</button>
+      <input type="date" id="dayInput" aria-label="Journée analysée">
+      <button class="nav" id="nextDay" aria-label="Jour suivant">▶</button>
+    </span>
+  </div>
+</header>
+
+<main id="pageHome" class="page">
+  <h1>Accueil</h1>
+  <div class="sub1" id="homeSub"></div>
+  <nav class="menu" aria-label="Menu principal">
+    <a class="mcard" href="#stats"><span><b>Stats</b><span class="d">Moyennes TTFL de tous les joueurs de la saison, à trier comme tu veux</span></span><span class="mn" id="mnStats"></span></a>
+    <a class="mcard" href="#conseils"><span><b>Conseils</b><span class="d">Les projections jour par jour : qui jouer</span></span><span class="mn" id="mnConseils"></span></a>
+    <a class="mcard" href="#plan"><span><b>Plan de la semaine</b><span class="d">Le meilleur pick pour chaque jour coché, chaque joueur une seule fois. Écarte d'un ✕ ceux que tu ne peux pas prendre</span></span><span class="mn" id="mnPlan"></span></a>
+    <a class="mcard" href="#top10"><span><b>TOP 10 du soir</b><span class="d">Les dix picks les plus évidents du soir, du n°1 au n°10, avec l'analyse de chacun</span></span><span class="mn" id="mnTop"></span></a>
+    <a class="mcard" href="#postes"><span><b>Moyenne postes vs.</b><span class="d">Quel poste score contre quelle équipe, avec les 30 équipes</span></span><span class="mn" id="mnPostes"></span></a>
+    <a class="mcard" href="#injury"><span><b>Injury Report</b><span class="d">Les joueurs blessés de chaque équipe : statut et raison</span></span><span class="mn" id="mnInjury"></span></a>
+  </nav>
+</main>
+
+<main id="pageConseils" class="page" hidden>
+  <h1 id="title"></h1>
+  <div class="sub1" id="sub1"></div>
+  <p class="note" id="note" hidden></p>
+  <div class="scroll-x" id="dayChips" aria-label="Choisir un jour"></div>
+  <div class="theme" id="themeBox" hidden></div>
+
+  <div class="secs">
+  <details class="sec" id="heatSec">
+    <summary>Quel poste score contre quelle équipe</summary>
+    <div class="in">
+      <p id="heatNote"></p>
+      <label class="chk"><input type="checkbox" id="onlyTonight" checked> Seulement les équipes qui jouent ce jour</label>
+      <label class="chk"><input type="checkbox" id="hBest"> Mode best pick : meilleur score face à chaque équipe</label>
+      <table id="heat"><thead><tr id="hhead"></tr></thead><tbody id="hbody"></tbody></table>
+    </div>
+  </details>
+
+  </div>
+
+  <div class="scroll-x" id="games" aria-label="Filtrer par match"></div>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Chercher un joueur" aria-label="Chercher un joueur">
+    <select id="sort" aria-label="Trier par">
+      <option value="proj">Projection</option>
+      <option value="actual">Score TTFL réel</option>
+      <option value="gap">Écart réel − projection</option>
+      <option value="l10">Moy. 10 jours</option>
+      <option value="l30">Moy. 30 jours</option>
+      <option value="season">Moy. saison</option>
+      <option value="std">Régularité</option>
+      <option value="venue_avg">Dom./ext.</option>
+      <option value="rest_avg">Repos</option>
+      <option value="opp_delta">Poste vs équipe</option>
+      <option value="best">Best pick équipe</option>
+    </select>
+  </div>
+  <div id="pills">
+    <div class="pills" id="pillsPos"></div>
+    <div class="pills" id="pillsFilt"></div>
+  </div>
+  <div class="count" id="count"></div>
+
+  <div class="list" id="list"></div>
+
+  <p class="banner" id="banner" hidden></p>
+
+  <details class="sec">
+    <summary>Comment ça marche</summary>
+    <div class="in" id="foot"></div>
+  </details>
+
+</main>
+
+<main id="pagePlan" class="page" hidden>
+  <h1>Plan de la semaine</h1>
+  <div class="sub1" id="plSub"></div>
+  <p class="hint" style="margin:0 0 6px">Jours à planifier (touche pour cocher ou décocher) :</p>
+  <div class="scroll-x" id="plDays" aria-label="Jours à planifier"></div>
+  <div id="plList"></div>
+  <section id="plExcl" hidden></section>
+  <details class="sec"><summary>Comment c'est calculé</summary><div class="in"><p>Pour les jours cochés, l'outil cherche la combinaison qui donne le <b>meilleur total de projections</b>, avec un joueur par jour et chaque joueur une seule fois (règle des 30 jours). Un joueur fort peut donc être placé sur le jour où il manque le plus d'alternatives, plutôt que sur son meilleur match.</p>
+  <p>Candidats : joueurs exo, compatibles avec la soirée à thème, non verrouillés par tes picks, sans statut Out ni Doubtful. Les Questionable restent proposés, avec leur statut affiché.</p>
+  <p>✕ écarte un joueur de tous les jours (par exemple déjà pris dans ta vraie partie, ou que tu ne veux pas). La liste des écartés est gardée dans ce navigateur : touche un nom pour le rétablir. Les blessures des jours lointains ne sont pas encore connues : refais le plan chaque matin.</p></div></details>
+</main>
+
+<main id="pageTop" class="page" hidden>
+  <h1>TOP 10 du soir</h1>
+  <div class="sub1" id="topSub"></div>
+  <div class="scroll-x" id="topDays" aria-label="Choisir un jour"></div>
+  <p class="note" id="topTheme" hidden></p>
+  <label class="chk"><input type="checkbox" id="topHideLock"> Masquer les joueurs verrouillés</label>
+  <div id="topList"></div>
+  <section id="topQ" hidden></section>
+  <details class="sec" id="topHow"><summary>Comment c'est calculé</summary><div class="in" id="topHowBody"></div></details>
+</main>
+
+<main id="pageStats" class="page tight" hidden>
+  <h1>Stats</h1>
+  <div class="sub1" id="stSub"></div>
+  <div class="tools">
+    <input type="search" id="stQ" placeholder="Chercher un joueur" aria-label="Chercher un joueur">
+    <select id="stTeam" aria-label="Équipe"></select>
+  </div>
+  <div id="stPills">
+    <div class="pills" id="stPos"></div>
+    <div class="pills" id="stFilt"><span id="stFiltBtn"></span><select id="stMin" class="pillsel" aria-label="Nombre de matchs minimum"></select></div>
+  </div>
+  <div class="count" id="stCount"></div>
+  <table class="stt" id="stTable">
+    <colgroup><col><col class="cp"><col class="ct"><col class="cn"><col class="cs"><col class="cv"><col class="cv"></colgroup>
+    <thead><tr id="stHead"></tr></thead>
+    <tbody id="stBody"></tbody>
+  </table>
+  <p class="hint" id="stNote"></p>
+</main>
+
+<main id="pagePostes" class="page" hidden>
+  <h1>Moyenne postes vs.</h1>
+  <div class="sub1" id="pSub"></div>
+  <label class="chk"><input type="checkbox" id="pBest"> Mode best pick : meilleur score face à chaque équipe</label>
+  <table id="pTable">
+    <thead><tr id="pHead"></tr></thead>
+    <tbody id="pBody"></tbody>
+  </table>
+  <p class="hint" id="pNote"></p>
+</main>
+
+<main id="pageInjury" class="page" hidden>
+  <h1>Injury Report</h1>
+  <div class="sub1" id="ijSub"></div>
+  <div class="tools">
+    <input type="search" id="ijQ" placeholder="Chercher un joueur" aria-label="Chercher un joueur">
+    <select id="ijTeam" aria-label="Équipe"></select>
+  </div>
+  <div class="pills" id="ijPills"></div>
+  <div class="count" id="ijCount"></div>
+  <div id="ijList"></div>
+  <p class="hint" id="ijNote"></p>
+</main>
+
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Fiche joueur">
+  <div class="sbar"><button id="back" aria-label="Retour">←</button><b id="sname"></b></div>
+  <div class="sbody" id="sbody"></div>
+</div>
+
+<script>
+const ROOT = /*__DATA__*/null;
+const ORDER = ROOT.order;
+let D = null, gameFilter = null, posFilter = "", hideOut = true, hideLock = true, sheetOpen = false;
+let hideExo = false;
+try { hideExo = localStorage.getItem("ttfl_exo") === "1"; } catch (e) {}
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => v == null ? "–" : v.toFixed(1);
+const sgn = v => v == null ? "" : (v > 0 ? "+" : "") + v.toFixed(1);
+const dm = iso => iso.slice(8,10) + "/" + iso.slice(5,7);
+const longDay = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+const shortDay = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", {weekday:"short", day:"numeric", month:"numeric"});
+function heat(v, lo, hi, l = 78){
+  if (v == null) return "transparent";
+  const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+  return `hsl(${8 + t * 128} 58% ${l}%)`;
+}
+const posName = {G:"arrières", F:"ailiers", C:"pivots"};
+const stLabel = {OUT:"Out", DOUBTFUL:"Doubtful", QUESTIONABLE:"Questionable", PROBABLE:"Probable", DTD:"Day-to-day", AVAILABLE:"Available"};
+const stClass = {OUT:"out", DOUBTFUL:"warn", QUESTIONABLE:"warn", DTD:"warn", PROBABLE:"ok", AVAILABLE:"ok"};
+const restLabel = {"B2B":"Back-to-back","1":"1 jour de repos","2+":"2 jours et plus"};
+const restShort = {"B2B":"B2B","1":"1 j. de repos","2+":"2+ j. de repos"};
+
+/* ---------- historique d'un joueur (depuis ROOT.logs) ---------- */
+const logsOf = (id, season) => ((ROOT.logs[id] || {})[season] || []).filter(r => r[0] < D.date);
+function last10(id){
+  const rows = [];
+  for (const s of ROOT.meta.seasons) rows.push(...logsOf(id, s).filter(r => r[3] != null));
+  rows.sort((a, b) => b[0].localeCompare(a[0]));
+  return rows.slice(0, 10).reverse();
+}
+
+/* ---------- choix de la journée ---------- */
+let themeOn = true;
+const themeHides = p => !!(D.theme && D.theme.filter && themeOn && !p.exo && !p.theme_ok);          // les interdits (p.exo) ne sont jamais retirés par le thème
+const offTheme = p => !!(D.theme && D.theme.filter && !p.exo && !p.theme_ok);                         // exo, mais hors thème
+function drawTheme(){
+  const th = D.theme, box = $("#themeBox");
+  if (!th){ box.hidden = true; box.innerHTML = ""; return; }
+  const off = th.filter ? D.players.filter(offTheme).length : 0;
+  let h = `<span class="kick">★ Soirée à thème</span><b class="tt">${esc(th.title)}</b><p>${esc(th.text)}</p>`;
+  if (th.kind === "top3" && th.top3) {
+    const line = c => `${c} : ` + (th.top3[c] || []).map(x => `<b>${esc(x.team)}</b> ${x.w}-${x.l}`).join(", ");
+    h += `<p class="small">${line("Est")}<br>${line("Ouest")}<br>${th.provisional ? "Classement actuel : il évoluera d'ici la soirée (la liste est recalculée à chaque mise à jour)." : "Classement au début de la soirée."}</p>`;
+  }
+  if (th.kind === "rookies" && th.incomplete) h += `<p class="small"><b>Liste des rookies incomplète :</b> lance <code>update</code> pour récupérer l'année de première saison de chaque joueur.</p>`;
+  if (th.filter) h += `<div class="tbar"><button class="pill" id="themeTog" aria-pressed="${themeOn}">Thème appliqué aux joueurs exo</button><span>${themeOn ? `${off} joueur${off > 1 ? "s" : ""} exo masqué${off > 1 ? "s" : ""}` : `${off} joueur${off > 1 ? "s" : ""} exo hors thème, marqué${off > 1 ? "s" : ""}`}</span></div>`;
+  else h += `<p class="small">Aucun filtre à appliquer. Les scores TTFL affichés (projections, moyennes, résultats) sont toujours les vrais scores TTFL : cette règle ne les modifie pas.</p>`;
+  if (th.filter) h += `<p class="small">Cette règle ne concerne que les joueurs exo. Les joueurs interdits ne sont jamais retirés par le thème : tu peux tous les voir, ou les masquer avec « Filtre exo ».</p>`;
+  box.innerHTML = h; box.hidden = false;
+}
+$("#themeBox").addEventListener("click", e => { if (e.target.closest("#themeTog")) { themeOn = !themeOn; drawTheme(); render(); } });
+function setDay(iso){
+  if (!ROOT.days[iso]) return;
+  D = {...ROOT.days[iso], date: iso, meta: ROOT.meta, generated: ROOT.generated};
+  gameFilter = null;
+  const sel = $("#sort");
+  for (const o of sel.options) if (o.value === "actual" || o.value === "gap") o.disabled = o.hidden = !D.has_results;
+  if (D.has_results && sel.value === "proj") sel.value = "actual";           // jour avec résultats : du meilleur au moins bon score
+  else if (!D.has_results && (sel.value === "actual" || sel.value === "gap")) sel.value = "proj";
+  history.replaceState(null, "", "#" + iso);
+  $("#note").hidden = true;
+  themeOn = true;                      // un jour à thème s'ouvre avec le filtre appliqué
+  drawHeader(); drawDayBar(); drawTheme(); drawGames(); render(); drawHeat(); drawFoot();
+  window.scrollTo(0, 0);
+}
+function drawHeader(){
+  { const t = longDay(D.date); $("#title").textContent = t.charAt(0).toUpperCase() + t.slice(1); }
+  let sub = `${D.games.length} matchs, date US. Dernier match joué : ${dm(D.meta.data_end)}. <b>Page générée le ${esc(D.generated)}.</b>`;
+  if (D.has_results) {
+    const pl = D.players.filter(p => p.actual != null && p.proj != null);
+    if (pl.length) {
+      const err = pl.reduce((s, p) => s + (p.actual - p.proj), 0) / pl.length, ab = pl.reduce((s, p) => s + Math.abs(p.actual - p.proj), 0) / pl.length;
+      sub += `<br><b>Résultats.</b> ${pl.length} joueurs ont joué : écart moyen (réel − projection) ${sgn(err)}, écart absolu moyen ${ab.toFixed(1)}.`;
+    }
+    if (D.proj_src === "snapshot") sub += `<br>Projection annoncée, enregistrée le ${esc(D.snap_saved)}.`;
+    else if (D.proj_src === "reconstruction") sub += `<br>Aucune projection enregistrée ce jour-là : elle est recalculée avec les seules données d'avant les matchs (blessures non prises en compte).`;
+    else sub += `<br>Résultats partiels : tous les matchs ne sont pas terminés.`;
+  }
+  $("#sub1").innerHTML = sub;
+  const b = $("#banner"), msgs = [];
+  if (D.projected) msgs.push(`<b>Jour à venir.</b> Moyennes arrêtées au ${dm(D.meta.data_end)}. Repos calculé avec le calendrier. Blessures : situation actuelle.`);
+  const few = D.players.filter(p => p.season_n < D.meta.min_games).length;
+  if (D.players.length && few / D.players.length > 0.5) msgs.push(`<b>Début de saison.</b> Tant qu'un joueur a moins de ${D.meta.min_games} matchs en ${D.meta.seasons[0]}, l'estimation vient de ${D.meta.seasons[1]}. Ensuite la nouvelle saison pèse de plus en plus, et elle compte à 100 % dès ${D.meta.full_games} matchs.`);
+  b.hidden = !msgs.length;
+  b.innerHTML = msgs.join("<br>");
+}
+function drawDayBar(){
+  const inp = $("#dayInput"), i = ORDER.indexOf(D.date);
+  inp.min = ORDER[0]; inp.max = ORDER[ORDER.length - 1]; inp.value = D.date;
+  $("#prevDay").disabled = i <= 0; $("#nextDay").disabled = i >= ORDER.length - 1;
+  $("#dayChips").innerHTML = ORDER.map(d => `<button class="dchip" data-d="${d}" aria-pressed="${d === D.date}">${shortDay(d)}<small>${ROOT.days[d].games.length} matchs${ROOT.days[d].has_results ? " ✓" : ""}</small>${ROOT.days[d].theme ? `<small class="th">★ ${esc(ROOT.days[d].theme.short)}</small>` : ""}</button>`).join("");
+  const cur = $("#dayChips").querySelector('[aria-pressed="true"]');
+  if (cur) cur.scrollIntoView({inline:"center", block:"nearest"});
+}
+$("#dayChips").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) setDay(b.dataset.d); });
+$("#prevDay").onclick = () => setDay(ORDER[ORDER.indexOf(D.date) - 1]);
+$("#nextDay").onclick = () => setDay(ORDER[ORDER.indexOf(D.date) + 1]);
+$("#dayInput").addEventListener("change", e => {
+  const v = e.target.value;
+  if (ROOT.days[v]) return setDay(v);
+  const n = $("#note");
+  n.hidden = false;
+  n.textContent = v ? `Pas de match dans ce fichier pour le ${dm(v)}. Jours disponibles : du ${dm(ORDER[0])} au ${dm(ORDER[ORDER.length-1])}. Pour une autre période : python ttfl.py report --date ${v} --days 15` : "";
+  e.target.value = D.date;
+});
+
+/* ---------- matchs ---------- */
+/* cotes ESPN du match (information seulement : elles ne changent pas la projection) */
+const gameOf = (day, p) => (day.games || []).find(g => g.id === p.game) || (day.games || []).find(g => g.home === p.team || g.away === p.team);
+function oddsTxt(g){
+  if (!g || (g.spread == null && g.total == null)) return "";
+  const s = g.spread == null ? "" : g.spread === 0 ? "pick'em" : g.spread < 0 ? `${g.home} −${Math.abs(g.spread).toFixed(1)}` : `${g.away} −${g.spread.toFixed(1)}`;
+  return [s, g.total == null ? "" : `O/U ${g.total.toFixed(1)}`].filter(Boolean).join(" · ");
+}
+function oddsLong(g, team){
+  if (!g || (g.spread == null && g.total == null)) return "";
+  let s = "";
+  if (g.spread != null){ const ts = team === g.home ? g.spread : -g.spread;
+    s = ts === 0 ? "match à égalité selon les bookmakers" : ts < 0 ? `${team} favori de ${Math.abs(ts).toFixed(1)} points` : `${team} outsider de ${ts.toFixed(1)} points`; }
+  return [s, g.total == null ? "" : `${g.total.toFixed(1)} points attendus`].filter(Boolean).join(", ");
+}
+function drawGames(){
+  const box = $("#games");
+  box.innerHTML = "";
+  const mk = (html, on, fn) => { const b = document.createElement("button"); b.className = "game"; b.innerHTML = html; b.setAttribute("aria-pressed", on); b.onclick = fn; box.append(b); };
+  mk(`<b>Tous</b><small>${D.games.length} matchs</small>`, gameFilter === null, () => { gameFilter = null; drawGames(); render(); });
+  D.games.forEach(g => {
+    const tag = x => x === "B2B" ? `<span class="b2b">B2B</span>` : "";
+    mk(`<b>${g.away}${tag(g.away_rest)} @ ${g.home}${tag(g.home_rest)}</b><small>${g.time ? g.time + " à Paris" : ""}${oddsTxt(g) ? "<br>" + oddsTxt(g) : ""}</small>`,
+       gameFilter === g.id, () => { gameFilter = gameFilter === g.id ? null : g.id; drawGames(); render(); });
+  });
+}
+
+/* ---------- filtres ---------- */
+function drawPills(){
+  const items = [["", "Tous"], ["G", "G"], ["F", "F"], ["C", "C"]];
+  $("#pillsPos").innerHTML = items.map(([k, l]) => `<button class="pill" data-pos="${k}" aria-pressed="${posFilter === k}">${l}</button>`).join("");
+  $("#pillsFilt").innerHTML = `<button class="pill" data-t="exo" aria-pressed="${hideExo}">Filtre exo</button><button class="pill" data-t="out" aria-pressed="${hideOut}">Out masqués</button><button class="pill" data-t="lock" aria-pressed="${hideLock}">Verrouillés masqués</button>`;
+}
+$("#pills").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if ("pos" in b.dataset) posFilter = b.dataset.pos;
+  else if (b.dataset.t === "out") hideOut = !hideOut;
+  else if (b.dataset.t === "lock") hideLock = !hideLock;
+  else if (b.dataset.t === "exo"){ hideExo = !hideExo; try { localStorage.setItem("ttfl_exo", hideExo ? "1" : "0"); } catch (e) {} }
+  drawPills(); render();
+});
+$("#q").addEventListener("input", () => render());
+$("#sort").addEventListener("change", () => render());
+
+/* ---------- cartes ---------- */
+function statusHtml(p){
+  let h = "";
+  if (p.status) h += `<span class="st ${stClass[p.status] || "info"}">${stLabel[p.status] || esc(p.status)}</span>`;
+  if (p.lock) h += p.lock.today ? `<span class="st lock">Pické ce jour</span>` : `<span class="st lock">Verrouillé jusqu'au ${dm(p.lock.until)}</span>`;
+  if (p.hist_n != null && p.hist_n < 3) h += `<span class="st info">${p.hist_n ? "Peu d'historique (" + p.hist_n + " m.)" : "Sans historique"}</span>`;
+  if (p.actual_best) h += `<span class="st ok">Meilleur de son équipe</span>`;
+  if (p.gap > 14) h += `<span class="st info">Absent depuis ${p.gap} j.</span>`;
+  return h;
+}
+function chip(label, avg, delta){
+  return `<span class="h" style="background:${heat(delta,-4,4,86)}">${label} <b>${fmt(avg)}</b> ${sgn(delta)}</span>`;
+}
+function cardHtml(p, i){
+  const strip = last10(p.id).map(g => `<i style="background:${heat(g[16],8,50,66)}"></i>`).join("");
+  const cell = (l, v, cap, low) => `<div class="h${low ? " low" : ""}" style="background:${low ? "var(--soft)" : heat(v,14,44)}"><span>${l}</span><b>${fmt(v)}</b><small>${cap}</small></div>`;
+  const early = p.season_n < D.meta.min_games;
+  const badges = statusHtml(p) + (offTheme(p) ? `<span class="st info">Hors thème</span>` : "");
+  const res = D.has_results, gapv = (res && p.actual != null && p.proj != null) ? p.actual - p.proj : null;
+  const right = (res && p.actual != null) ? `<div class="proj h" style="background:${heat(p.actual,8,50)}">${p.actual}<small>TTFL</small></div>`
+    : (res && p.dnp) ? `<div class="proj dnpbox">DNP<small>TTFL</small></div>`
+    : `<div class="proj h" style="background:${heat(p.proj,14,44)}">${fmt(p.proj)}<small>PROJ.</small></div>`;
+  const resLine = res ? `<div class="resline"><span>Projection annoncée <b>${fmt(p.proj)}</b></span>${gapv != null ? `<span class="gap ${gapv >= 0 ? "up" : "down"}">${sgn(gapv)}</span><span>${p.actual_min} min</span>` : (p.dnp ? "<span>n'a pas joué</span>" : "<span>match pas terminé</span>")}</div>` : "";
+  return `<div class="card" role="button" tabindex="0" data-id="${p.id}" data-game="${p.game}">
+    <div class="c1"><span class="rk">${i + 1}</span>
+      <div class="who"><b class="nm">${esc(p.name)}</b><span class="sub">${p.team} ${p.home ? "vs" : "@"} ${p.opp}, ${p.pos}${p.mpg != null ? ", " + p.mpg + " min" : ""}</span></div>
+      ${right}</div>
+    ${resLine}
+    ${badges ? `<div class="badges">${badges}</div>` : ""}
+    <div class="stats">${cell("10 j.", p.l10, p.n10 + " m.", false)}${cell("30 j.", p.l30, p.n30 + " m.", false)}${cell("Saison", p.season, early ? "base " + D.meta.seasons[1] : p.season_n + " m., " + p.season_w + " %", false)}<div style="background:var(--soft)"><span>σ</span><b>${fmt(p.std)}</b><small>régularité</small></div></div>
+    ${strip ? `<div class="strip" title="10 derniers matchs">${strip}</div>` : ""}
+    <div class="ctx">${chip(p.home ? "Dom." : "Ext.", p.venue_avg, p.venue_delta)}${chip(restShort[p.rest_today], p.rest_avg, p.rest_delta)}${chip(p.pos + " vs " + p.opp, p.opp_avg, p.opp_delta)}${ROOT.meta.redis && p.adj && p.adj.abs != null ? `<span class="h" style="background:${heat(p.adj.abs,-4,4,86)}">Absences <b>${sgn(p.adj.abs)}</b></span>` : ""}<span class="h" style="background:${heat(p.best,0,50,84)}">Best pick <b>${fmt(p.best)} %</b></span></div>
+  </div>`;
+}
+function render(){
+  const q = $("#q").value.trim().toLowerCase(), key = $("#sort").value, asc = key === "std";
+  const rows = D.players.filter(p =>
+    (gameFilter === null || p.game === gameFilter) && (!posFilter || p.pos === posFilter) &&
+    (!q || p.name.toLowerCase().includes(q)) &&
+    !(hideOut && (p.status === "OUT" || p.status === "DOUBTFUL")) && !(hideLock && p.lock && !p.lock.today) && !(hideExo && p.exo) &&
+    !themeHides(p));
+  const val = (p, k) => k === "gap" ? (p.actual != null && p.proj != null ? p.actual - p.proj : null) : p[k];
+  rows.sort((a, b) => { const x = val(a, key), y = val(b, key); if (x == null) return 1; if (y == null) return -1; return asc ? x - y : y - x; });
+  $("#count").textContent = `${rows.length} joueurs sur ${D.players.length}`;
+  $("#list").innerHTML = rows.length ? rows.map(cardHtml).join("") : `<div class="empty">Aucun joueur avec ces filtres.</div>`;
+}
+$("#list").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openSheet(+c.dataset.id, c.dataset.game); });
+$("#list").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ const c = e.target.closest(".card"); if (c){ e.preventDefault(); openSheet(+c.dataset.id, c.dataset.game); } } });
+
+/* ---------- fiche joueur ---------- */
+function logRow(r, withTeam){
+  const [iso, opp, home, min, pts, reb, ast, stl, blk, tov, fgm, fga, f3m, f3a, ftm, fta, tt, tm] = r;
+  const day = `${dm(iso)}, ${withTeam && tm ? tm + " " : ""}${home ? "vs" : "@"} ${opp}`;
+  if (min == null) return `<div class="lg dnp"><span class="d">${day}</span><span class="dn">DNP</span></div>`;
+  const c = (v, l) => `<span><b>${v}</b>${l}</span>`;
+  return `<div class="lg" style="border-left-color:${heat(tt,8,50,60)}"><div class="l1"><span class="d">${day}</span><span class="mn">${min} min</span><span class="sc h" style="background:${heat(tt,8,50)}">${tt}</span></div>
+    <div class="l2">${c(pts,"pts")}${c(reb,"reb")}${c(ast,"pas")}${c(stl,"int")}${c(blk,"ctr")}${c(tov,"bp")}</div>
+    <div class="l3"><span><b>${fgm}/${fga}</b> tirs</span><span><b>${f3m}/${f3a}</b> 3pts</span><span><b>${ftm}/${fta}</b> LF</span></div></div>`;
+}
+let sheetTab = "log", sheetPlayer = null;
+function renderSheet(p){
+  sheetPlayer = p;
+  $("#sname").textContent = p.name;
+  const a = p.adj;
+  const seasons = ROOT.meta.seasons.map(s => [s, logsOf(p.id, s)]).filter(([, r]) => r.length);
+  const logHtml = seasons.length ? seasons.map(([s, rows]) => {
+    const played = rows.filter(r => r[3] != null).length, dnp = rows.length - played;
+    return `<div class="seas"><b>Saison ${s}</b><span>${played} matchs joués${dnp ? ", " + dnp + " DNP" : ""}</span></div>${rows.map(x => logRow(x)).join("")}`;
+  }).join("") : `<p class="hint">Aucun match enregistré pour ce joueur.</p>`;
+  const rest = ["B2B","1","2+"].map(c => `<div class="${c === p.rest_today ? "now" : ""}"><b>${fmt(p.rest[c][0])}</b><span>${restLabel[c]}, ${p.rest[c][1]} m.</span></div>`).join("");
+  const early = seasons.length && seasons[0][0] !== ROOT.meta.seasons[0];
+  const mates = D.players.filter(x => x.team === p.team && x.game === p.game).sort((a, b) => b.best - a.best);
+  const bestHtml = `<h3>Best pick de ${p.team}</h3>
+    <p class="hint" style="font-size:15px;margin:0">Chance d'avoir le meilleur score TTFL de l'équipe ce jour : <b>${fmt(p.best)} %</b>${p.p_play < 100 ? ` (probabilité de jouer retenue : ${p.p_play} %)` : ""}.${p.mover ? " Joueur arrivé d'une autre équipe : incertitude élargie tant qu'il n'a pas " + ROOT.meta.full_games + " matchs avec elle." : ""}${p.p_play === 0 ? " Annoncé absent : sa probabilité est neutralisée." : ""}</p>
+    <div class="mates">${mates.map(m => `<div class="mate${m.id === p.id ? " me" : ""}"><span class="mn2">${esc(m.name)}${m.status ? `<em>${stLabel[m.status] || esc(m.status)}</em>` : ""}</span><span class="bar"><i style="width:${m.best}%"></i></span><b>${fmt(m.best)} %</b></div>`).join("")}</div>`;
+  const det = p.abs_detail || [], ab = (p.adj && p.adj.abs) || 0, rdm = ROOT.meta.redis;
+  const absHtml = rdm ? `<h3>Absences chez ${p.team}</h3>
+    <p class="hint" style="font-size:15px;margin:0 0 8px">${det.length
+      ? `Quand un joueur clé de l'équipe est absent, ses coéquipiers récupèrent une partie de ses points, mesurée sur les box scores : <b>${sgn(ab)}</b> pour ${esc(p.name)} ce jour.`
+      : `Aucun joueur clé de ${p.team} n'est annoncé absent (Out, Doubtful ou Questionable) : l'ajustement (<b>${sgn(ab)}</b>) ${rdm.unannounced > 0 ? `est l'écart entre l'effet attendu ce soir (${fmt((p.adj.abs || 0) + (p.emb || 0))}, uniquement le risque d'absence imprévue de ${Math.round(100 * rdm.unannounced)} % par joueur clé) et celui déjà contenu dans ses moyennes récentes (${fmt(p.emb)}).` : `retire l'effet d'absences passées déjà contenu dans ses moyennes récentes (${fmt(p.emb)}). Si la configuration de l'équipe est la même que sur les matchs qui forment ses moyennes, il n'y a rien à corriger.`}`}</p>
+    ${(() => { const sk = (D.skipped_out && D.skipped_out[p.team]) || [];
+      if (!sk.length) return "";
+      return `<p class="hint" style="font-size:14px;margin:8px 0 0"><b>Annoncés absents mais non comptés</b> (pas joueurs clés) : ${sk.map(x => `${esc(x.name)} (${x.status ? (stLabel[x.status] || esc(x.status)) : "absence possible"}, ${x.basis === "-" ? "rôle non établi : " + x.n_basis + " match" + (x.n_basis > 1 ? "s" : "") + " avec " + p.team : fmt(x.mpg) + " min en " + x.n_basis + " matchs"})`).join(" ; ")}. Un joueur n'est compté qu'avec ${ROOT.meta.redis ? ROOT.meta.redis.min_mpg : 20} minutes de moyenne avec son équipe actuelle (au moins 5 matchs cette saison, sinon 10 la saison dernière).</p>`; })()}
+    ${(() => { const ro = (D.recent_out && D.recent_out[p.team]) || [];
+      if (!ro.length) return "";
+      const unk = ro.some(x => !x.status && x.missed >= 0.7 * x.of);
+      return `<p class="hint" style="font-size:14px;margin:8px 0 0"><b>Absents récents de ${p.team}</b> (30 derniers jours) : ${ro.map(x => `${esc(x.name)} (manque ${x.missed} des ${x.of} derniers matchs${x.status ? `, ce soir : ${stLabel[x.status] || esc(x.status)}` : x.missed >= 0.7 * x.of ? ", <b>aucun statut ce soir</b>" : ""})`).join(" ; ")}.${unk ? " Si l'un d'eux est toujours blessé sans être annoncé, l'ajustement est trop pessimiste : ajoute-le dans <code>data/injuries_manual.csv</code> (colonnes name,status,note)." : ""}</p>`; })()}
+    ${det.length ? `<div class="mates">${det.map(x => `<div class="mate"><span class="mn2">${esc(x.name)}<em>${x.status ? (stLabel[x.status] || esc(x.status)) : "absence possible"}, ${x.p_abs} % ; ${fmt(x.mpg)} min en ${x.n_basis} matchs avec ${p.team} (${x.basis})</em></span><span class="bar"><i style="width:${Math.min(100, x.gain * 10)}%"></i></span><b>${sgn(x.gain)}</b></div>`).join("")}</div>` : ""}
+    <p class="hint" style="font-size:14px;margin:8px 0 0">Gain prévu ${fmt((p.adj.abs || 0) + (p.emb || 0))}${p.abs_unann ? ` (dont ${fmt(p.abs_unann)} de risque d'absence imprévue : ${Math.round(100 * rdm.unannounced)} % par joueur clé sans statut)` : ""}, moins ${fmt(p.emb)} déjà présents dans ses 10 et 30 derniers jours et sa saison. ${rdm.model === "equipe"
+      ? `Mesure : chaque joueur clé absent (${rdm.min_mpg} minutes et plus) ajoute en moyenne <b>${sgn(rdm.gamma)} point</b> au score de chacun de ses coéquipiers (sur 123 soirées de 2025-26, l'écart entre le score réel et la projection de base vaut environ −1,6 point sans joueur clé absent, −0,5 avec 1 absent, +0,7 avec 2, +2,1 avec 3 ou plus). Le même effet vaut pour tous les coéquipiers : la répartition par poste ou par rôle n'a pas été démontrée.`
+      : `Mesure : un titulaire récupère ${rdm.beta.starter.same.toFixed(2)} point par point d'un absent du même poste (${rdm.beta.starter.other.toFixed(2)} d'un autre poste), un joueur de rotation ${rdm.beta.rot.same.toFixed(2)} (${rdm.beta.rot.other.toFixed(2)}), à l'échelle de son propre niveau.`} ${rdm.n_events} absences analysées.</p>` : "";
+  const detail = bestHtml + absHtml + `
+    <h3>Domicile et extérieur</h3>
+    <div class="kv"><div class="${p.home ? "now" : ""}"><b>${fmt(p.home_avg)}</b><span>domicile, ${p.home_n} m.</span></div><div class="${!p.home ? "now" : ""}"><b>${fmt(p.away_avg)}</b><span>extérieur, ${p.away_n} m.</span></div></div>
+    <h3>Jours de repos</h3><div class="kv">${rest}</div>
+    <h3>Contre ${p.opp}</h3>
+    <p class="hint" style="font-size:15px;margin:0">Les ${posName[p.pos] || p.pos} y font <b>${fmt(p.opp_avg)}</b> en moyenne, soit ${sgn(p.opp_delta)} par rapport à la moyenne de la ligue à ce poste (${p.opp_n} performances à ${D.meta.min_rotation} min et plus).${p.adj && p.adj.opp != null ? ` Ajustement réellement appliqué à la projection : <b>${sgn(p.adj.opp)}</b>, calculé en tenant compte du niveau des joueurs déjà rencontrés par cette équipe (un écart brut positif peut donner un ajustement négatif si elle a surtout affronté des stars), puis lissé : il pèse plus à mesure que les matchs s'accumulent.` : ""}</p>
+    <h3>Fiabilité de la saison en cours</h3>
+    ${p.prior_n < ROOT.meta.full_games ? `<p class="hint" style="font-size:15px;margin:0 0 8px">Seulement ${p.prior_n} matchs en ${ROOT.meta.seasons[1]} (moyenne ${fmt(p.prior_raw)}) : elle est complétée avec la moyenne du poste.</p>` : ""}
+    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Saison.</b> ${p.season_n >= ROOT.meta.full_games
+      ? `${p.season_n} matchs en ${ROOT.meta.seasons[0]} : la saison en cours compte à <b>100 %</b> (moyenne ${fmt(p.season_raw)}).`
+      : p.season_n >= ROOT.meta.min_games
+      ? `${p.season_n} matchs en ${ROOT.meta.seasons[0]} (moyenne brute ${fmt(p.season_raw)}) comptent pour <b>${p.season_w} %</b> de l'estimation. Le reste vient de ${ROOT.meta.seasons[1]} (${fmt(p.prior)}, ${p.prior_n} matchs). Elle passera à 100 % à ${ROOT.meta.full_games} matchs.`
+      : `Moins de ${ROOT.meta.min_games} matchs en ${ROOT.meta.seasons[0]} : l'estimation vient de ${ROOT.meta.seasons[1]} (${fmt(p.prior)}, ${p.prior_n} matchs).`}</p>
+    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Moyennes 10 et 30 jours.</b> Elles sont <b>brutes</b> (sans correction) et pèsent ${Math.round(ROOT.meta.w[0] * 100)} % et ${Math.round(ROOT.meta.w[1] * 100)} % de la base, la saison ${Math.round(ROOT.meta.w[2] * 100)} %. Elles n'entrent dans la projection qu'<b>à partir de ${ROOT.meta.min_games} matchs en ${ROOT.meta.seasons[0]}</b>, et seulement si la fenêtre contient au moins un match. ${p.season_n >= ROOT.meta.min_games
+      ? `Pour ce joueur : <b>dans la projection</b>${p.n10 ? "" : " (aucun match sur 10 jours : la moyenne 10 jours est ignorée)"}.`
+      : `Pour ce joueur : <b>pas encore</b> (${p.season_n} match${p.season_n > 1 ? "s" : ""} sur ${ROOT.meta.min_games}). Elles sont affichées mais n'influencent pas la projection.`}</p>
+    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>${p.home ? "Domicile" : "Extérieur"}.</b> On compare sa moyenne ${p.home ? "à domicile" : "à l'extérieur"} à sa moyenne générale, et on n'applique qu'une fraction de cet écart, qui grandit avec le nombre de matchs : <b>n / (n + ${ROOT.meta.split_k})</b>, à partir de ${ROOT.meta.min_games} matchs dans ce contexte. Un écart observé sur quelques dizaines de matchs est surtout du hasard : la valeur ${ROOT.meta.split_k} est provisoire, le backtest en mesure la bonne. ${ROOT.meta.seasons[1]} complète le décompte pour ceux qui ont joué ; un rookie n'a que ${ROOT.meta.seasons[0]}. Ce soir : <b>${p.venue_n} match${p.venue_n > 1 ? "s" : ""}</b>${p.prior_n ? ` (dont ${p.venue_n_cur} en ${ROOT.meta.seasons[0]})` : ""}, ${p.venue_n >= ROOT.meta.min_games ? `soit <b>${p.venue_w} %</b> de l'écart (${sgn(p.adj.home)})` : `<b>aucun impact</b> tant qu'il n'en a pas ${ROOT.meta.min_games}`}.</p>
+    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Repos (${restLabel[p.rest_today].toLowerCase()}).</b> Même règle, avec le repos de l'équipe : B2B, 1 jour, 2 jours et plus. Ce soir : <b>${p.rest_n} match${p.rest_n > 1 ? "s" : ""}</b> dans cette situation${p.prior_n ? ` (dont ${p.rest_n_cur} en ${ROOT.meta.seasons[0]})` : ""}, ${p.rest_n >= ROOT.meta.min_games ? `soit <b>${p.rest_w} %</b> de l'écart (${sgn(p.adj.rest)})` : `<b>aucun impact</b> tant qu'il n'en a pas ${ROOT.meta.min_games}`}.</p>
+    <h3>Calcul de la projection</h3>
+    <p class="eqn" style="margin:0">Base <b>${fmt(p.base)}</b> ${sgn(a.home)} lieu ${sgn(a.rest)} repos ${sgn(a.opp)} poste vs équipe${a.abs ? ` ${sgn(a.abs)} absences` : ""} = <b>${fmt(p.proj)}</b></p>`;
+  const logIntro = `<p class="hint" style="margin:10px 0 0">Du plus récent au plus ancien. DNP : l'équipe a joué sans lui.${early ? " La nouvelle saison n'a pas encore commencé pour lui : on affiche la saison précédente." : ""}</p>`;
+  $("#sbody").innerHTML = `
+    <div class="hero"><div class="proj h" style="background:${heat(p.proj,14,44)}">${fmt(p.proj)}<small>PROJECTION</small></div>
+      <div><div class="t1">${p.team} ${p.home ? "vs" : "@"} ${p.opp}</div><div class="sub">${p.pos}${p.mpg != null ? ", " + p.mpg + " min par match" : ""}${p.time ? ", " + p.time + " à Paris" : ""}</div>
+      <div class="badges">${statusHtml(p) || '<span class="st ok">RAS</span>'}</div>
+      ${D.has_results ? `<div class="sub" style="margin-top:4px">${p.actual != null ? `Résultat : <b>${p.actual}</b> TTFL en ${p.actual_min} min (${sgn(p.actual - p.proj)} vs projection)${p.line ? `<br>${p.line[0]} pts, ${p.line[1]} reb, ${p.line[2]} pas, ${p.line[3]} int, ${p.line[4]} ctr, ${p.line[5]} bp, tirs ${p.line[6]}/${p.line[7]}, 3pts ${p.line[8]}/${p.line[9]}, LF ${p.line[10]}/${p.line[11]}` : ""}` : p.dnp ? "Résultat : <b>DNP</b>" : "Match pas terminé"}</div>` : ""}
+      <div class="sub" style="margin-top:4px">Best pick de ${p.team} : <b>${fmt(p.best)} %</b></div>
+      ${oddsLong(gameOf(D, p), p.team) ? `<div class="sub" style="margin-top:4px">Cotes : ${oddsLong(gameOf(D, p), p.team)} <span style="opacity:.75">(info, hors projection)</span></div>` : ""}</div></div>
+    ${p.note ? `<p class="hint" style="margin:8px 0 0">${esc(p.note)} (${esc(p.src)})</p>` : ""}
+    <div class="kv" style="margin-top:14px"><div><b>${fmt(p.l10)}</b><span>10 jours, ${p.n10} m.</span></div><div><b>${fmt(p.l30)}</b><span>30 jours, ${p.n30} m.</span></div>
+      <div><b>${fmt(p.season)}</b><span>saison corrigée</span></div><div><b>${fmt(p.std)}</b><span>σ (20 derniers)</span></div></div>
+    <div class="tabs"><button data-tab="log" aria-pressed="${sheetTab === "log"}">Historique</button><button data-tab="detail" aria-pressed="${sheetTab === "detail"}">Détails</button></div>
+    ${sheetTab === "log" ? logIntro + logHtml : detail}`;
+}
+$("#sbody").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]");
+  if (b && sheetPlayer){ sheetTab = b.dataset.tab; const y = $("#sheet").scrollTop; renderSheet(sheetPlayer); $("#sheet").scrollTop = Math.min(y, 360); }
+});
+function openSheet(id, game){
+  const p = D.players.find(x => x.id === id && x.game === game) || D.players.find(x => x.id === id);
+  if (!p) return;
+  sheetTab = "log"; renderSheet(p);
+  $("#sheet").hidden = false; document.body.classList.add("lock"); $("#sheet").scrollTop = 0;
+  if (!sheetOpen) history.pushState({sheet: 1}, "", location.href);
+  sheetOpen = true;
+  $("#back").focus();
+}
+function closeSheet(fromPop){
+  if (!sheetOpen) return;
+  sheetOpen = false; $("#sheet").hidden = true; document.body.classList.remove("lock");
+  if (!fromPop) history.back();
+}
+$("#back").onclick = () => closeSheet(false);
+window.addEventListener("popstate", () => { if (sheetOpen) closeSheet(true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(false); });
+
+/* ---------- heat map poste x équipe ---------- */
+let hSort = {k:"C", dir:-1};
+/* mode best pick : pour chaque match d'une équipe, le meilleur score d'un joueur adverse, puis la moyenne sur ses matchs (état partagé et mémorisé) */
+let bestMode = false;
+try { bestMode = localStorage.getItem("ttfl_best") === "1"; } catch (e) {}
+const heatSrc = (t, k) => bestMode ? (t.BEST ? t.BEST[k] : null) : t[k];
+function heatCell(c, k, team){
+  if (!c) return `<td class="c">–</td>`;
+  const cls = "c h" + (k === "ALL" ? " all" : "");
+  if (bestMode) return `<td class="${cls} clk" data-t="${esc(team)}" data-k="${k}" style="background:${heat(c.delta, -10, 10, 80)}" title="${c.n} match${c.n > 1 ? "s" : ""} : ${(c.vals || []).join(" · ")}"><span style="opacity:${(0.5 + 0.5 * c.n / (c.n + 12)).toFixed(2)}">${fmt(c.avg)}<small>${sgn(c.delta)}</small></span></td>`;
+  return `<td class="${cls}" style="background:${heat(c.adj ?? c.delta, -2.5, 2.5, 80)}" title="${c.n} performances"><span style="opacity:${(0.5 + 0.5 * c.n / (c.n + (ROOT.meta.opp_k || 90))).toFixed(2)}">${fmt(c.avg)}<small>${sgn(c.delta)}</small></span></td>`;
+}
+const bestNoteText = H => { const L = H.league_best || {};
+  return `Mode best pick : pour chaque match de l'équipe, on retient le meilleur score TTFL d'un joueur adverse (« Tous » : tous postes confondus ; G, F, C : le meilleur arrière, ailier ou pivot du match), puis on fait la moyenne sur ses matchs de la saison. Le petit chiffre est l'écart avec la moyenne de la ligue (tous postes ${fmt(L.ALL)}, arrières ${fmt(L.G)}, ailiers ${fmt(L.F)}, pivots ${fmt(L.C)}). Vert : l'équipe laisse de gros scores. Un seul match explosif suffit à faire monter la moyenne : avec peu de matchs ces chiffres sont très volatils, et ils s'estompent quand l'équipe a peu de matchs. Touche une case pour voir le détail match par match : qui a fait le meilleur score, contre qui.`; };
+const bestColName = {ALL: "tous postes confondus", G: "meilleur arrière de chaque match", F: "meilleur ailier de chaque match", C: "meilleur pivot de chaque match"};
+function bestSheetHtml(team, k, day, heatTeams, league){
+  const rows = (((ROOT.best_games || {})[team] || {})[k] || []).filter(x => x[0] < day);          // matchs d'avant le jour affiché, du plus ancien au plus récent
+  const row = heatTeams.find(x => x.team === team), c = row && row.BEST ? row.BEST[k] : null;
+  if (!rows.length) return `<p class="hint">Aucun match à détailler pour cette colonne.</p>`;
+  const scores = rows.map(x => x[5]), avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+  const lg = (league || {})[k], diff = lg != null ? avg - lg : null;
+  const gm = row && row.games != null ? row.games : rows.length;
+  const body = [...rows].reverse().map(x => {
+    const [iso, tm, home, name, pos, sc, mn] = x;
+    return `<div class="lg" style="border-left-color:${heat(sc, 8, 60, 60)}"><div class="l1"><span class="d">${dm(iso)}, ${esc(team)} ${home ? "@" : "vs"} ${esc(tm)}</span><span class="mn">${mn} min</span><span class="sc h" style="background:${heat(sc, 8, 60)}">${sc}</span></div>
+      <div class="who"><b>${esc(name)}</b> <span>${esc(pos)} · ${esc(tm)}</span></div></div>`; }).join("");
+  const missing = k !== "ALL" && gm > rows.length ? ` ${gm - rows.length} match${gm - rows.length > 1 ? "s" : ""} sans joueur de ce poste en face ne compte${gm - rows.length > 1 ? "nt" : ""} pas.` : "";
+  const prior = ROOT.meta.opp_prior_weight > 0 ? " La moyenne affichée inclut aussi la saison précédente, non détaillée ici." : "";
+  return `<div class="sub" style="margin:2px 0 0">Mode best pick · ${bestColName[k]}</div>
+    <div class="kv kv4" style="margin-top:12px"><div><b>${fmt(avg)}</b><span>moyenne</span></div><div><b>${diff == null ? "–" : sgn(diff)}</b><span>vs ligue</span></div><div><b>${Math.max(...scores)}</b><span>le plus haut</span></div><div><b>${Math.min(...scores)}</b><span>le plus bas</span></div></div>
+    <div class="seas"><b>${rows.length} match${rows.length > 1 ? "s" : ""} de ${esc(team)}</b><span>saison ${esc(ROOT.meta.seasons[0])}</span></div>
+    <p class="hint" style="margin:0 0 8px">Pour chaque match de ${esc(team)}, le meilleur score TTFL d'un joueur adverse (${bestColName[k]}) : la moyenne de ces scores est le chiffre de la case${lg != null ? ` (moyenne de la ligue : ${fmt(lg)})` : ""}. Du plus récent au plus ancien.${missing}${prior}</p>${body}`;
+}
+function openBestSheet(team, k, day, heatTeams, league){
+  sheetPlayer = null;
+  $("#sname").textContent = `${team} · ${k === "ALL" ? "Tous" : k} · best pick`;
+  $("#sbody").innerHTML = bestSheetHtml(team, k, day, heatTeams, league);
+  $("#sheet").hidden = false; document.body.classList.add("lock"); $("#sheet").scrollTop = 0;
+  if (!sheetOpen) history.pushState({sheet: 1}, "", location.href);
+  sheetOpen = true;
+  $("#back").focus();
+}
+function setBestMode(v){
+  bestMode = v; try { localStorage.setItem("ttfl_best", v ? "1" : "0"); } catch (e) {}
+  $("#pBest").checked = v; $("#hBest").checked = v;
+  if (D) { drawHeat(); drawFoot(); }      // la page Conseils n'a de jour ouvert que si on y est déjà allé
+  drawPostes();
+}
+function drawHeat(){
+  const hh = $("#hhead");
+  hh.innerHTML = `<th class="t" style="text-align:left">Équipe</th>`;
+  ["ALL","G","F","C"].forEach(k => {
+    const th = document.createElement("th");
+    th.textContent = (k === "ALL" ? "Tous" : k) + (hSort.k === k ? (hSort.dir < 0 ? " ▾" : " ▴") : "");
+    th.onclick = () => { hSort.dir = hSort.k === k ? -hSort.dir : -1; hSort.k = k; drawHeat(); };
+    hh.append(th);
+  });
+  const rows = D.heat.teams.filter(t => !$("#onlyTonight").checked || t.plays_vs);
+  rows.sort((a, b) => ((heatSrc(a, hSort.k)?.delta ?? -99) - (heatSrc(b, hSort.k)?.delta ?? -99)) * hSort.dir);
+  $("#hbody").innerHTML = rows.map(t => `<tr><td class="t"><b>${t.team}</b>${t.plays_vs ? `<small>affronte ${t.plays_vs}</small>` : ""}</td>` +
+    ["ALL","G","F","C"].map(k => heatCell(heatSrc(t, k), k, t.team)).join("") + `</tr>`).join("");
+}
+$("#onlyTonight").addEventListener("input", drawHeat);
+$("#pBest").checked = $("#hBest").checked = bestMode;
+$("#pBody").addEventListener("click", e => { const td = e.target.closest("td.clk"); if (!td || !bestMode) return;
+  const d = ORDER.find(x => !ROOT.days[x].has_results) || ORDER[ORDER.length - 1], H = ROOT.days[d].heat;
+  openBestSheet(td.dataset.t, td.dataset.k, d, H.teams, H.league_best); });
+$("#hbody").addEventListener("click", e => { const td = e.target.closest("td.clk"); if (!td || !bestMode || !D) return;
+  openBestSheet(td.dataset.t, td.dataset.k, D.date, D.heat.teams, D.heat.league_best); });
+$("#pBest").addEventListener("input", e => setBestMode(e.target.checked));
+$("#hBest").addEventListener("input", e => setBestMode(e.target.checked));
+
+function drawFoot(){
+  $("#heatNote").textContent = bestMode ? bestNoteText(D.heat) : `Score TTFL moyen des joueurs de ce poste (${D.meta.min_rotation} minutes et plus) contre l'équipe de la ligne, puis écart avec la moyenne de la ligue à ce poste (arrières ${fmt(D.heat.league.G)}, ailiers ${fmt(D.heat.league.F)}, pivots ${fmt(D.heat.league.C)}). La colonne Tous regroupe tous les postes (moyenne de la ligue : ${fmt(D.heat.league.ALL)}). Vert : l'équipe concède beaucoup à ce poste. La couleur suit l'ajustement réellement appliqué par le modèle (plus pâle quand il y a peu de matchs).`;
+  $("#foot").innerHTML = `<p><b>Projection.</b> Base : ${Math.round(D.meta.w[0]*100)} % moyenne 10 jours, ${Math.round(D.meta.w[1]*100)} % moyenne 30 jours, ${Math.round(D.meta.w[2]*100)} % moyenne saison. On ajoute l'écart domicile ou extérieur, l'écart pour le même nombre de jours de repos, et l'écart du poste contre l'adversaire.</p>
+  <p><b>Début de saison.</b> Avant ${D.meta.min_games} matchs, on garde la saison précédente. De ${D.meta.min_games} à ${D.meta.full_games} matchs, la saison en cours pèse n / ${D.meta.full_games}. À partir de ${D.meta.full_games} matchs, elle compte à 100 %. Les moyennes 10 et 30 jours sont toujours des moyennes brutes. Domicile et repos : à partir de ${D.meta.min_games} matchs dans le contexte, on applique la fraction n / (n + ${D.meta.split_k}) de l'écart observé (la saison précédente complète le décompte) ; une règle « 12 matchs = 100 % » s'est révélée trop bruitée au backtest. Le poste contre l'équipe reste réduit quand l'échantillon est petit.</p>
+  <p><b>Verrou de ${D.meta.lock_days} jours.</b> ${D.meta.n_picks} picks enregistrés. Pour en ajouter : <code>python ttfl.py pick "Nom du joueur"</code></p>
+  <p><b>Données.</b> Générées le ${esc(D.generated)}. Saisons ${D.meta.seasons.join(" et ")}. Blessures : ${esc(D.meta.injuries)}. Le rapport officiel NBA est utilisé pour les jours qu'il couvre (jour même et lendemain) ; sinon ESPN. Vérifie les joueurs importants juste avant les matchs.</p>
+  <p><b>Filtre exo.</b> Retire de la liste les ${D.meta.exo_total} joueurs interdits (${D.meta.exo_matched} reconnus dans les données). Les autres sont les exos : ils portent un 🍍 dans la page Stats. Ton choix est mémorisé sur ce téléphone et vaut pour les deux pages.</p>
+  <p><b>Best pick de l'équipe.</b> Chance qu'un joueur ait le meilleur score TTFL de son équipe ce jour, estimée par ${D.meta.n_sim} soirées simulées : chaque joueur tire un score autour de sa projection, avec les écarts habituels de ses propres matchs, et ne joue pas toujours (Out et Doubtful : jamais ; Questionable et Day-to-day : 1 chance sur 2 ; Probable : 97 % ; sans statut : 95 %). Le total d'une équipe fait toujours 100 %. Un joueur arrivé d'une autre équipe est évalué avec ses propres chiffres, mais avec plus d'incertitude tant qu'il n'a pas ${D.meta.full_games} matchs. Les joueurs du filtre exo comptent dans le calcul, même masqués.</p>
+  <p><b>Historique.</b> Les ${D.meta.history_days} derniers jours restent consultables : score TTFL réel à côté de la projection annoncée, du meilleur au moins bon score (DNP en bas). La projection affichée est celle que l'outil avait enregistrée ce jour-là ; sans sauvegarde, elle est recalculée avec les seules données d'avant les matchs. Chaque jour, le plus ancien disparaît.</p>
+  <p><b>Soirées à thème (Ligue Exo).</b> Le jour concerné porte un bandeau ★ et un repère sur sa puce. Pour les soirées Ouest, Est, trois meilleures franchises et rookies, seuls les joueurs exo éligibles sont affichés (le bouton du bandeau remet tous les joueurs exo, marqués « Hors thème »). Le thème ne concerne que les joueurs exo : les joueurs interdits ne sont jamais retirés par le thème, et « Filtre exo » reste le seul bouton qui les masque. Pour les soirées ×2 et « moins de 20 = 0 », aucun filtre : c'est seulement une mention. <b>Aucun thème ne modifie un score TTFL</b> : les projections, moyennes, stats et résultats sont toujours calculés avec les vrais scores. Top 3 : classement au pourcentage de victoires, tiré des box scores, avant le début de la soirée (provisoire tant qu'elle n'est pas arrivée). Rookies : joueurs dont la première saison NBA est la saison en cours.</p>
+  <p><b>Statuts de blessure.</b> Le bouton « Out masqués » retire aussi les Doubtful, car un Doubtful ne joue quasiment jamais. « Day-to-day » est le statut flou d'ESPN (sans détail Questionable/Probable) : on le traite comme un Questionable. Le rapport officiel NBA donne le vrai statut : il couvre le jour même et le lendemain (les équipes le remettent avant 17h locale la veille), et il est mis à jour toutes les 15 minutes.</p>
+  <p><b>Absences.</b> Quand un joueur clé (${D.meta.redis ? D.meta.redis.min_mpg : 20} minutes et plus) est absent, ses coéquipiers marquent davantage. ${D.meta.redis && D.meta.redis.model === "equipe" ? `L'effet est mesuré sur les box scores 2025-26 et vérifié par un backtest : environ ${sgn(D.meta.redis.gamma)} point par joueur clé absent, pour chaque coéquipier. On ne répartit pas par poste ou par rôle, car le backtest n'a pas montré qu'on savait prévoir qui en profite.` : "Cette part est mesurée sur les box scores, par poste et par rôle."} On retire aussi des moyennes récentes l'effet des absences déjà passées, pour ne pas le compter deux fois. Le best pick simule les absences et ces gains ensemble. Détail : <code>data/redistribution.txt</code> ; contrôle : <code>python ttfl.py backtest</code>.</p>
+  <p><b>Joueurs affichés.</b> Seuls les joueurs d'un effectif NBA ${D.meta.seasons[0]} sont proposés (liste officielle de la NBA). Pour un jour à venir, il faut au moins ${D.meta.min_mpg} minutes de moyenne sur les 15 derniers matchs et 3 matchs enregistrés. Pour une journée passée, tous les joueurs qui ont joué sont listés, sans limite de minutes, plus les DNP de l'effectif. Sans historique, la projection n'est que la moyenne du poste.</p>
+  <p><b>Postes.</b> La NBA donne trois groupes : G, F, C.</p>`;
+}
+
+/* ---------- page Stats ---------- */
+const noAcc = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const STATS = (ROOT.stats || []).map(r => ({...r, team: r.team || null, pos: r.pos || null, _k: noAcc(r.name)}));
+const ST_COLS = [["name", "Joueur", 1], ["pos", "Pos.", 1], ["team", "Éq.", 1], ["n", "MJ", -1], ["season", "Saison", -1], ["l30", "30 j", -1], ["l10", "10 j", -1]];
+let stSort = {k: "season", dir: -1}, stPos = "", stTeam = "", stMin = 1, stBuilt = false;
+const cmp = (a, b, k, dir) => {
+  const x = a[k], y = b[k];
+  if (x == null && y == null) return 0;
+  if (x == null) return 1;                         // pas de valeur : toujours en bas, quel que soit le sens du tri
+  if (y == null) return -1;
+  return (typeof x === "string" ? x.localeCompare(y, "fr") : x - y) * dir;
+};
+function setExo(v){
+  hideExo = v;
+  try { localStorage.setItem("ttfl_exo", hideExo ? "1" : "0"); } catch (e) {}
+  drawPills();
+}
+function buildStatsUi(){
+  if (stBuilt) return;
+  stBuilt = true;
+  $("#stTeam").innerHTML = `<option value="">Équipes</option><option value="-">Sans équipe</option>` + [...new Set(STATS.map(r => r.team).filter(Boolean))].sort().map(t => `<option>${t}</option>`).join("");
+  $("#stMin").innerHTML = [[1, "Tous les matchs"], [3, "3 matchs et plus"], [5, "5 matchs et plus"], [10, "10 matchs et plus"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  $("#stHead").innerHTML = ST_COLS.map(([k]) => `<th data-k="${k}"></th>`).join("");
+}
+function drawStats(){
+  buildStatsUi();
+  $("#stHead").querySelectorAll("th").forEach((th, i) => { const [k, l] = ST_COLS[i]; th.textContent = l + (stSort.k === k ? (stSort.dir < 0 ? " ▾" : " ▴") : ""); });
+  $("#stPos").innerHTML = [["", "Tous"], ["G", "G"], ["F", "F"], ["C", "C"]].map(([k, l]) => `<button class="pill" data-pos="${k}" aria-pressed="${stPos === k}">${l}</button>`).join("");
+  $("#stFiltBtn").innerHTML = `<button class="pill" data-t="exo" aria-pressed="${hideExo}">🍍 Exo seulement</button>`;
+  const q = noAcc($("#stQ").value.trim());
+  const rows = STATS.filter(r => (!stPos || r.pos === stPos) && (!stTeam || (stTeam === "-" ? !r.team : r.team === stTeam)) && r.n >= stMin && !(hideExo && !r.exo_ok) && (!q || r._k.includes(q)));
+  rows.sort((a, b) => cmp(a, b, stSort.k, stSort.dir) || (b.season - a.season) || a.name.localeCompare(b.name, "fr"));
+  const noTeam = STATS.filter(r => !r.team).length;
+  $("#stSub").innerHTML = `Saison ${esc(ROOT.meta.seasons[0])} · ${STATS.length} joueurs ont joué${noTeam ? `, dont ${noTeam} sans équipe actuellement` : ""} · dernier match joué le ${dm(ROOT.meta.data_end)}. <b>Touche un joueur pour voir tous ses matchs.</b>`;
+  $("#stCount").textContent = `${rows.length} joueur${rows.length > 1 ? "s" : ""} affiché${rows.length > 1 ? "s" : ""} sur ${STATS.length}`;
+  $("#stBody").innerHTML = rows.length ? rows.map(r => `<tr data-id="${r.id}"><td class="n">${r.exo_ok ? `<span class="pine" role="img" aria-label="Exo">🍍</span>` : ""}${esc(r.name)}</td>` +
+    `<td class="q">${r.pos ? esc(r.pos) : "–"}</td><td class="q">${r.team ? esc(r.team) : `<span title="Sans équipe actuellement">–</span>`}</td><td>${r.n}</td><td>${fmt(r.season)}</td>` +
+    `<td>${fmt(r.l30)}${r.l30 != null ? `<small>${r.n30} m.</small>` : ""}</td><td>${fmt(r.l10)}${r.l10 != null ? `<small>${r.n10} m.</small>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="q" style="padding:18px">Aucun joueur ne correspond à ces filtres.</td></tr>`;
+  $("#stNote").innerHTML = `🍍 = joueur exo (il n'est pas dans la liste des ${ROOT.meta.exo_total} interdits). <b>Éq.</b> = franchise actuelle (– si le joueur n'en a plus), même s'il a joué pour une autre plus tôt dans la saison. <b>MJ</b> = matchs joués en ${esc(ROOT.meta.seasons[0])}. <b>Saison</b> = moyenne TTFL brute de la saison en cours, même avec un seul match. ` +
+    `<b>30 j</b> et <b>10 j</b> = moyennes brutes sur les 30 et 10 derniers jours calendaires jusqu'au dernier match joué, avec le nombre de matchs en petit : ce sont les mêmes chiffres que sur les cartes des Conseils. Touche un titre de colonne pour trier.`;
+}
+$("#stHead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k, col = ST_COLS.find(c => c[0] === k);
+  stSort = stSort.k === k ? {k, dir: -stSort.dir} : {k, dir: col[2]};
+  drawStats();
+});
+function statSheetHtml(r){
+  const rows = (((ROOT.logs[r.id] || {})[ROOT.meta.seasons[0]]) || []).filter(x => x[3] != null);   // matchs joués, du plus récent au plus ancien
+  const spans = [];
+  for (const x of [...rows].reverse()){
+    const tm = x[17] || "?", l = spans[spans.length - 1];
+    if (l && l.team === tm){ l.n++; l.to = x[0]; } else spans.push({team: tm, n: 1, from: x[0], to: x[0]});
+  }
+  const pl = n => `${n} match${n > 1 ? "s" : ""}`, last = spans.length ? spans[spans.length - 1].team : null;
+  let teams = !spans.length ? "Aucun match enregistré."
+    : spans.length === 1 ? `A joué pour <b>${esc(spans[0].team)}</b> toute la saison (${pl(spans[0].n)}).`
+    : `<b>A changé d'équipe cette saison :</b> ` + spans.map((s, i) => `${esc(s.team)} (${pl(s.n)}, ${i === spans.length - 1 && s.team === r.team ? "depuis le " + dm(s.from) : "du " + dm(s.from) + " au " + dm(s.to)})`).join(" puis ") + ".";
+  if (!r.team) teams += ` <b>Sans équipe actuellement</b> (coupé ou libre).`;
+  else if (last && r.team !== last) teams += ` Équipe actuelle : <b>${esc(r.team)}</b> (il n'a pas encore joué pour elle).`;
+  const body = rows.map((x, i) => logRow(x, true) + (i < rows.length - 1 && rows[i + 1][17] !== x[17]
+    ? `<div class="swap">Changement d'équipe : ${esc(rows[i + 1][17] || "?")} → ${esc(x[17] || "?")}</div>` : "")).join("");
+  return `<div class="sub" style="margin:2px 0 0">${r.pos ? esc(r.pos) : "–"}${r.pos_src === "manuel" ? " (corrigé)" : ""} · ${r.team ? esc(r.team) : "sans équipe"}${r.exo_ok ? " · 🍍 exo" : ""}${r.pos_raw && r.pos_raw !== r.pos ? ` · poste NBA : ${esc(r.pos_raw)}` : ""}</div>
+    <p class="stteam">${teams}</p>
+    <div class="kv kv4" style="margin-top:12px"><div><b>${r.n}</b><span>matchs</span></div><div><b>${fmt(r.season)}</b><span>saison</span></div>
+      <div><b>${fmt(r.l30)}</b><span>30 j · ${r.n30} m.</span></div><div><b>${fmt(r.l10)}</b><span>10 j · ${r.n10} m.</span></div></div>
+    <div class="seas"><b>Saison ${esc(ROOT.meta.seasons[0])}</b><span>${pl(rows.length)} joué${rows.length > 1 ? "s" : ""}</span></div>
+    <p class="hint" style="margin:0 0 8px">Du plus récent au plus ancien, avec l'équipe du joueur à chaque match.</p>${body || `<p class="hint">Aucun match enregistré pour ce joueur.</p>`}`;
+}
+function openStatSheet(id){
+  const r = STATS.find(x => x.id === id);
+  if (!r) return;
+  sheetPlayer = null;
+  $("#sname").textContent = r.name;
+  $("#sbody").innerHTML = statSheetHtml(r);
+  $("#sheet").hidden = false; document.body.classList.add("lock"); $("#sheet").scrollTop = 0;
+  if (!sheetOpen) history.pushState({sheet: 1}, "", location.href);
+  sheetOpen = true;
+  $("#back").focus();
+}
+$("#stBody").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) openStatSheet(+tr.dataset.id); });
+$("#stQ").addEventListener("input", drawStats);
+$("#stTeam").addEventListener("change", e => { stTeam = e.target.value; drawStats(); });
+$("#stMin").addEventListener("change", e => { stMin = +e.target.value; drawStats(); });
+$("#stPills").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if ("pos" in b.dataset) stPos = b.dataset.pos;
+  else if (b.dataset.t === "exo") setExo(!hideExo);
+  drawStats();
+});
+
+/* ---------- page Moyenne postes vs. (les 30 équipes) ---------- */
+let pSort = {k: "team", dir: 1};
+const heatSource = () => ROOT.days[ORDER.find(d => !ROOT.days[d].has_results) || ORDER[ORDER.length - 1]].heat;
+function drawPostes(){
+  const H = heatSource();
+  $("#pHead").innerHTML = [["team", "Équipe"], ["ALL", "Tous"], ["G", "G"], ["F", "F"], ["C", "C"]].map(([k, l]) =>
+    `<th data-k="${k}"${k === "team" ? ` style="text-align:left"` : ""}>${l}${pSort.k === k ? (pSort.dir < 0 ? " ▾" : " ▴") : ""}</th>`).join("");
+  const rows = [...H.teams];
+  rows.sort((a, b) => pSort.k === "team" ? a.team.localeCompare(b.team) * pSort.dir : ((heatSrc(a, pSort.k)?.delta ?? -99) - (heatSrc(b, pSort.k)?.delta ?? -99)) * pSort.dir);
+  $("#pBody").innerHTML = rows.map(t => `<tr><td class="t"><b>${esc(t.team)}</b>${t.games != null ? `<small>${t.games} m.${t.opps != null ? ` · ${t.opps} adv.` : ""}</small>` : ""}</td>` + ["ALL", "G", "F", "C"].map(k => heatCell(heatSrc(t, k), k, t.team)).join("") + `</tr>`).join("");
+  $("#pSub").textContent = `${rows.length} équipes · données jusqu'au ${dm(ROOT.meta.data_end)}`;
+  $("#pNote").innerHTML = bestMode ? bestNoteText(H) : `Score TTFL moyen des joueurs de ce poste (${ROOT.meta.min_rotation} minutes et plus) contre l'équipe de la ligne, puis écart avec la moyenne de la ligue ` +
+    `(arrières ${fmt(H.league.G)}, ailiers ${fmt(H.league.F)}, pivots ${fmt(H.league.C)}). <b>G</b> = arrières, <b>F</b> = ailiers, <b>C</b> = pivots. La colonne <b>Tous</b> regroupe tous les postes (moyenne de la ligue : ${fmt(H.league.ALL)}) : elle montre quelle équipe concède le plus dans sa globalité. ` +
+    `Vert : l'équipe concède plus que la moyenne à ce poste ; rouge : moins. ${ROOT.meta.opp_prior_weight === 0 ? `Seule la saison en cours est utilisée : les effectifs changent, la saison passée ne dit rien de la défense actuelle d'une équipe. Le <b>gros chiffre</b> est le score TTFL moyen concédé à ce poste ; le <b>petit chiffre</b> est sa différence avec la moyenne de la ligue à ce poste. Chaque case repose sur peu de performances au début de saison, donc la <b>couleur</b> montre l'ajustement réellement appliqué par le modèle (écart corrigé des adversaires déjà rencontrés, puis lissé ; pâle = peu fiable). Les chiffres s'estompent quand la case repose sur peu de performances. Une case de 28 performances n'est fiable qu'à ${Math.round(100 * 28 / (28 + ROOT.meta.opp_k))} %, une de 100 à ${Math.round(100 * 100 / (100 + ROOT.meta.opp_k))} %. Sous le code de l'équipe : ses matchs joués et le nombre d'adversaires différents déjà rencontrés. ` : `Les deux dernières saisons sont utilisées : un match de la saison précédente compte ${ROOT.meta.opp_prior_weight} fois un match de la saison en cours, mais comme elle en a bien plus, elle pèse encore ${Math.round(100 * 82 * ROOT.meta.opp_prior_weight / (82 * ROOT.meta.opp_prior_weight + 15))} % de la moyenne après 15 matchs et ${Math.round(100 * 82 * ROOT.meta.opp_prior_weight / (82 * ROOT.meta.opp_prior_weight + 41))} % à la mi-saison. `}Touche un titre de colonne pour trier ; touche-le encore pour inverser. Cette liste complète est la même que dans « Quel poste score contre quelle équipe » des Conseils, sans le filtre sur les équipes du jour.`;
+}
+$("#pHead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k;
+  pSort = pSort.k === k ? {k, dir: -pSort.dir} : {k, dir: k === "team" ? 1 : -1};
+  drawPostes();
+});
+
+/* ---------- page Injury Report ---------- */
+const INJ = ROOT.injury && ROOT.injury.teams ? ROOT.injury : {teams: [], src: "", n: 0};
+let ijStatus = "", ijTeam = "", ijBuilt = false;
+const IJ_GROUPS = [["", "Tous"], ["OUT", "Out"], ["DOUBTFUL", "Doubtful"], ["QUESTIONABLE", "Questionable"], ["OTHER", "Autres"]];
+const ijGroup = s => ["OUT", "DOUBTFUL", "QUESTIONABLE"].includes(s) ? s : "OTHER";
+function ijHeader(t){
+  if (t.source === "NBA officiel") return `${t.team} · match du ${shortDay(t.date)} · rapport officiel NBA`;
+  if (t.missing) return `${t.team} · rapport officiel pas encore remis : données ESPN`;
+  if (t.source === "ESPN") return `${t.team} · données ESPN (équipe absente du rapport officiel pour l'instant)`;
+  return `${t.team} · aucune donnée`;
+}
+function drawInjury(){
+  if (!ijBuilt){
+    ijBuilt = true;
+    $("#ijTeam").innerHTML = `<option value="">Équipes</option>` + INJ.teams.map(t => `<option value="${t.team}">${esc(t.name)}</option>`).join("");
+  }
+  const q = noAcc($("#ijQ").value.trim()), cnt = {};
+  INJ.teams.forEach(t => t.players.forEach(p => { const g = ijGroup(p.status); cnt[g] = (cnt[g] || 0) + 1; }));
+  $("#ijPills").innerHTML = IJ_GROUPS.map(([k, l]) => `<button class="pill" data-s="${k}" aria-pressed="${ijStatus === k}">${l} ${k ? (cnt[k] || 0) : INJ.n}</button>`).join("");
+  const filtering = !!(q || ijStatus);
+  let shown = 0;
+  const html = INJ.teams.filter(t => !ijTeam || t.team === ijTeam).map(t => {
+    const ps = t.players.filter(p => (!ijStatus || ijGroup(p.status) === ijStatus) && (!q || noAcc(p.name).includes(q)));
+    if (!ps.length && filtering) return "";
+    shown += ps.length;
+    const rows = ps.length ? ps.map(p => `<div class="ijr s-${stClass[p.status] || "info"}"><div class="ijn"><b>${esc(p.name)}${p.src === "manuel" ? `<em>saisie manuelle</em>` : ""}</b>` +
+      `<span${p.reason ? "" : ` class="none"`}>${p.reason ? esc(p.reason) : "Raison non précisée"}</span></div>` +
+      `<span class="st ${stClass[p.status] || "info"}">${stLabel[p.status] || esc(p.status)}</span></div>`).join("")
+      : `<div class="ijnone">Aucun joueur sur le rapport.</div>`;
+    return `<section class="ijt"><h2>${esc(t.name)}</h2><div class="ijh">${esc(ijHeader(t))}</div>${rows}</section>`;
+  }).join("");
+  $("#ijList").innerHTML = html || `<p class="hint">Aucun joueur ne correspond à ces filtres.</p>`;
+  $("#ijCount").textContent = `${shown} joueur${shown > 1 ? "s" : ""} affiché${shown > 1 ? "s" : ""} sur ${INJ.n}`;
+  $("#ijSub").innerHTML = INJ.teams.length ? `Sources : ${esc(INJ.src.replace(/(\d{4})-(\d{2})-(\d{2}) (\d{2}) (\d{2})([AP]M)/g, "$3/$2 à $4:$5 $6, heure de l'Est"))}. <b>Page générée le ${esc(ROOT.generated)}.</b>` : `Aucune donnée de blessures dans cette page.`;
+  $("#ijNote").innerHTML = `Pour chaque équipe : le rapport officiel de la NBA pour son prochain match couvert s'il a été remis, sinon ESPN. Ta saisie manuelle (<code>data/injuries_manual.csv</code>) s'ajoute et prime sur les deux. ` +
+    `Un joueur absent du rapport officiel d'une équipe qui l'a remis est considéré en bonne santé. Dans les projections, Out et Doubtful comptent comme absents, Questionable et Day-to-day à 50 %, Probable joue.`;
+}
+$("#ijQ").addEventListener("input", drawInjury);
+$("#ijTeam").addEventListener("change", e => { ijTeam = e.target.value; drawInjury(); });
+$("#ijPills").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ijStatus = b.dataset.s; drawInjury(); });
+
+/* ---------- menu et pages ---------- */
+function drawHome(){
+  const nxt = ORDER.find(d => !ROOT.days[d].has_results);
+  const nowET = new Date().toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+  const nt = (ROOT.themes || []).find(x => x.date >= nowET);
+  const ntTxt = nt ? `<br>${nt.date === nowET ? "<b>★ Ce soir (date US) :" : "★ Prochaine soirée à thème :"} ${esc(longDay(nt.date))}, ${esc(nt.title)}.${nt.date === nowET ? "</b>" : ""}` : "";
+  $("#homeSub").innerHTML = `Dernier match joué : ${dm(ROOT.meta.data_end)}. <b>Page générée le ${esc(ROOT.generated)}.</b>${ntTxt}`;
+  $("#mnStats").textContent = `${STATS.length} joueurs`;
+  $("#mnConseils").textContent = nxt ? shortDay(nxt) : "";
+  $("#mnPostes").textContent = `${heatSource().teams.length} équipes`;
+  $("#mnTop").textContent = nxt ? shortDay(nxt) : "";
+  $("#mnPlan").textContent = `${planDays().length} jours`;
+  $("#mnInjury").textContent = INJ.teams.length ? `${INJ.n} joueurs` : "";
+}
+const BRAND = {Home: "TTFL", Top: "TOP 10 du soir", Plan: "Plan de la semaine", Stats: "Stats", Postes: "Moyenne postes vs.", Injury: "Injury Report"};
+function showPage(name){
+  for (const p of ["Home", "Conseils", "Top", "Plan", "Stats", "Postes", "Injury"]) $("#page" + p).hidden = p !== name;
+  $("#homeBtn").hidden = name === "Home";
+  $("#brand").hidden = name === "Conseils";
+  $("#brand").textContent = BRAND[name] || "";
+  $("#dayCtl").hidden = name !== "Conseils";
+  window.scrollTo(0, 0);
+}
+function defaultDay(){
+  const nowET = new Date().toLocaleDateString("en-CA", {timeZone: "America/New_York"});
+  return ORDER.find(d => d >= nowET) || ORDER[ORDER.length - 1];
+}
+/* ---------- Plan de la semaine ---------- */
+let plExcl = new Set(), plOff = new Set();
+try { plExcl = new Set(JSON.parse(localStorage.getItem("ttfl_plan_excl") || "[]")); plOff = new Set(JSON.parse(localStorage.getItem("ttfl_plan_off") || "[]")); } catch (e) {}
+const plSave = () => { try { localStorage.setItem("ttfl_plan_excl", JSON.stringify([...plExcl])); localStorage.setItem("ttfl_plan_off", JSON.stringify([...plOff])); } catch (e) {} };
+const planDays = () => ORDER.filter(d => !ROOT.days[d].has_results && ROOT.days[d].players.length);
+function planCands(d){
+  const day = ROOT.days[d], th = day.theme;
+  return day.players.filter(p => !p.exo && !(th && th.filter && !p.theme_ok) && !isLocked(p) && !TOP_OUT.includes(p.status) && !plExcl.has(String(p.id)))
+                    .sort((a, b) => b.proj - a.proj).slice(0, 25);
+}
+/* affectation optimale jours x joueurs (methode hongroise, maximise la somme des projections ; colonnes « pas de pick » a 0) */
+function hungarianMax(W){            // W : n lignes x m colonnes (n <= m), renvoie la colonne choisie pour chaque ligne
+  const n = W.length, m = W[0].length, big = Math.max(0, ...W.flat());
+  const a = W.map(r => r.map(v => big - v)), INF = 1e18;
+  const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++){
+    p[0] = i; let j0 = 0; const minv = new Array(m + 1).fill(INF), used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true; const i0 = p[j0]; let delta = INF, j1 = 0;
+      for (let j = 1; j <= m; j++) if (!used[j]){
+        const cur = a[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]){ minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta){ delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= m; j++) if (used[j]){ u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  const res = new Array(n).fill(-1);
+  for (let j = 1; j <= m; j++) if (p[j]) res[p[j] - 1] = j - 1;
+  return res;
+}
+function planSolve(days){
+  const cands = days.map(planCands), ids = [...new Set(cands.flat().map(p => p.id))];
+  if (!days.length) return {picks: [], cands, total: 0};
+  const cols = ids.length + days.length;                 // + une colonne « pas de pick » par jour
+  const W = days.map((d, i) => { const row = new Array(cols).fill(-1e6); cands[i].forEach(p => { row[ids.indexOf(p.id)] = p.proj; }); row[ids.length + i] = 0; return row; });
+  const sol = hungarianMax(W);
+  const picks = sol.map((c, i) => c < ids.length ? cands[i].find(p => p.id === ids[c]) : null);
+  return {picks, cands, total: picks.reduce((s, p) => s + (p ? p.proj : 0), 0)};
+}
+function drawPlan(){
+  const all = planDays(), days = all.filter(d => !plOff.has(d));
+  $("#plDays").innerHTML = all.map(d => `<button class="dchip" data-d="${d}" aria-pressed="${!plOff.has(d)}">${shortDay(d)}<small>${ROOT.days[d].games.length} matchs${ROOT.days[d].theme ? " · ★" : ""}</small></button>`).join("");
+  const r = planSolve(days), used = new Set(r.picks.filter(Boolean).map(p => p.id));
+  $("#plSub").innerHTML = `${days.length} jour${days.length > 1 ? "s" : ""} coché${days.length > 1 ? "s" : ""} sur ${all.length} · total projeté du plan : <b>${fmt(r.total)}</b>`;
+  const row = (p, d, cls) => `<div class="plr ${cls}"><div class="pn" data-id="${p.id}" data-d="${d}" data-game="${esc(p.game)}"><b>${esc(p.name)}</b> ${statusHtml(p)}<span>${esc(p.pos)} · ${esc(p.team)} ${p.home ? "vs" : "@"} ${esc(p.opp)} · best ${fmt(p.best)} %${cls ? "" : (used.has(p.id) ? " · déjà placé un autre jour" : "")}</span></div><span class="pv">${fmt(p.proj)}</span><button class="plx" data-x="${p.id}" aria-label="Écarter ${esc(p.name)}">✕</button></div>`;
+  $("#plList").innerHTML = days.map((d, i) => { const pk = r.picks[i], th = ROOT.days[d].theme;
+    const alts = r.cands[i].filter(p => !pk || p.id !== pk.id).slice(0, 4);
+    return `<section class="pld"><h3>${esc(longDay(d))}${th ? `<small>★ ${esc(th.title)}</small>` : ""}</h3>${pk ? row(pk, d, "pick") : `<p class="hint">Aucun joueur disponible ce jour-là.</p>`}${alts.map(p => row(p, d, "")).join("")}</section>`; }).join("")
+    || `<p class="hint">Coche au moins un jour.</p>`;
+  const ex = [...plExcl], P = {}; ORDER.forEach(d => ROOT.days[d].players.forEach(p => { P[p.id] = p.name; }));
+  $("#plExcl").hidden = !ex.length;
+  $("#plExcl").innerHTML = ex.length ? `<h3>Écartés (${ex.length})</h3><p class="hint" style="margin:0 0 8px">Touche un nom pour le rétablir.</p>` + ex.map(id => `<button class="dchip" data-r="${id}">${esc(P[id] || id)} ↺</button>`).join("") + ` <button class="dchip" data-r="*">Tout rétablir</button>` : "";
+}
+$("#plDays").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; plOff.has(b.dataset.d) ? plOff.delete(b.dataset.d) : plOff.add(b.dataset.d); plSave(); drawPlan(); });
+$("#plList").addEventListener("click", e => {
+  const x = e.target.closest("[data-x]"); if (x){ plExcl.add(x.dataset.x); plSave(); drawPlan(); return; }
+  const n = e.target.closest(".pn"); if (n){ D = {...ROOT.days[n.dataset.d], date: n.dataset.d, meta: ROOT.meta, generated: ROOT.generated}; openSheet(+n.dataset.id, n.dataset.game); }
+});
+$("#plExcl").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; if (b.dataset.r === "*") plExcl.clear(); else plExcl.delete(b.dataset.r); plSave(); drawPlan(); });
+
+/* ---------- TOP 10 du soir ---------- */
+let topDay = null, topHideLock = false;
+const topK = () => ROOT.meta.top || {kappa: 0.15, best_w: 0.04, best_cap: 1.5};
+const medianOf = arr => { const s = arr.filter(v => v != null && !isNaN(v)).sort((a, b) => a - b); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+/* indice = projection - penalite de risque + bonus de plafond (borne) ; meme formule que top_index() dans ttfl.py */
+const topIndex = (p, refs) => { const k = topK(); return p.proj - k.kappa * ((p.std ?? refs.std) - refs.std) + Math.max(-k.best_cap, Math.min(k.best_cap, k.best_w * ((p.best ?? refs.best) - refs.best))); };
+const TOP_OUT = ["OUT", "DOUBTFUL"], TOP_UNSURE = ["QUESTIONABLE", "DTD"];
+const sing = {G: "arrière", F: "ailier", C: "pivot"};
+const isLocked = p => !!(p.lock && !p.lock.today);
+function topRanking(iso, hideLock){
+  const day = ROOT.days[iso], th = day.theme;
+  const refs = {std: medianOf(day.players.map(p => p.std)), best: medianOf(day.players.map(p => p.best))};
+  const ok = day.players.filter(p => !p.exo && !(th && th.filter && !p.theme_ok) && !(hideLock && isLocked(p)) && !TOP_OUT.includes(p.status));
+  const rank = (a, b) => b.idx - a.idx || b.p.proj - a.p.proj;
+  const pool = ok.filter(p => !TOP_UNSURE.includes(p.status)).map(p => ({p, idx: topIndex(p, refs)})).sort(rank);
+  const top = pool.slice(0, 10), next = pool[10] || null;
+  const q = ok.filter(p => TOP_UNSURE.includes(p.status)).map(p => { const idx = topIndex(p, refs); const r = 1 + pool.filter(c => c.idx > idx || (c.idx === idx && c.p.proj > p.proj)).length; return {p, idx, rank: r, pushed: pool[r - 1] ? pool[r - 1].p : null}; })
+    .filter(x => x.rank <= 10).sort((a, b) => a.rank - b.rank);
+  const out = {day, refs, top, next, q, n: pool.length};
+  out.labels = top.map((c, i) => { const nx = i + 1 < top.length ? top[i + 1] : next, gap = nx ? c.idx - nx.idx : null, coh = topCoherence(c.p);
+    return {gap, coh, lab: gap == null ? "Solide" : (gap >= 3 && coh === "ok") ? "Évident" : gap < 1 ? "Disputé" : "Solide"}; });
+  return out;
+}
+function topCoherence(p){
+  const a = [p.l10, p.l30, p.season].filter(v => v != null);
+  if (!a.length) return "na";
+  if (p.l10 != null && p.l10 < p.proj - 8) return "retrait";
+  return a.every(v => v >= p.proj - 6) ? "ok" : "mitige";
+}
+function topOption(p, iso){        // sa meilleure soirée parmi les 14 jours à venir déjà projetés
+  const lim = new Date(iso + "T12:00:00Z"); lim.setUTCDate(lim.getUTCDate() + 14); const limIso = lim.toISOString().slice(0, 10);
+  let best = null;
+  for (const d of ORDER){ if (d <= iso || d > limIso) continue; const q = ROOT.days[d].players.find(x => x.id === p.id); if (q && (best == null || q.proj > best.proj)) best = {d, proj: q.proj}; }
+  if (!best) return null;
+  return p.proj >= best.proj - 0.5 ? {kind: "now", text: `⏳ Option 30 jours : c'est sa meilleure soirée des 14 prochains jours (la suivante : ${fmt(best.proj)} le ${dm(best.d)}).`}
+                                   : {kind: "later", text: `⏳ Option 30 jours : il devrait faire mieux le ${dm(best.d)} (${fmt(best.proj)} contre ${fmt(p.proj)} ce soir).`};
+}
+function topComment(i, r){
+  const c = r.top[i], p = c.p, prev = i > 0 ? r.top[i - 1] : null, lab = r.labels[i], nx = i + 1 < r.top.length ? r.top[i + 1] : r.next;
+  const ht = (r.day.heat.teams || []).find(t => t.team === p.opp);
+  const why = i === 0 ? `Meilleure valeur du soir : projection ${fmt(p.proj)}, indice ${fmt(c.idx)}${nx ? `, ${fmt(c.idx - nx.idx)} pt d'avance sur ${esc(nx.p.name)}` : ""}.`
+                      : `Projection ${fmt(p.proj)}, indice ${fmt(c.idx)} : ${fmt(prev.idx - c.idx)} pt derrière ${esc(prev.p.name)} (n°${i}).`;
+  const avgs = `10 j ${fmt(p.l10)}, 30 j ${fmt(p.l30)}, saison ${fmt(p.season)}`;
+  const form = lab.coh === "ok" ? `Ses moyennes (${avgs}) confirment la projection.`
+             : lab.coh === "retrait" ? `Attention, sa forme récente est en retrait (10 j ${fmt(p.l10)} pour ${fmt(p.proj)} projeté).`
+             : `Ses moyennes (${avgs}) sont un peu sous la projection.`;
+  const ctx = [];
+  if (p.opp_delta != null) ctx.push(`${esc(p.opp)} concède ${sgn(p.opp_delta)} aux ${posName[p.pos]}${ht && ht.ALL ? ` (${sgn(ht.ALL.delta)} tous postes)` : ""}${ht && ht.games != null && ht.games < 8 ? ", échantillon encore petit" : ""}`);
+  const b = ht && ht.BEST ? ht.BEST[p.pos] : null;
+  if (b) ctx.push(`le meilleur ${sing[p.pos]} qu'elle a affronté a fait ${fmt(b.avg)} en moyenne (${sgn(b.delta)} vs la ligue, ${b.n} match${b.n > 1 ? "s" : ""})`);
+  if (p.adj && p.adj.abs >= 0.5){ const nm = (p.abs_detail || []).filter(x => x.p_abs >= 90).map(x => esc(x.name)); ctx.push(`${nm.length ? nm.join(" et ") + " absent" + (nm.length > 1 ? "s" : "") : "un coéquipier absent"} : ${sgn(p.adj.abs)} déjà inclus dans la projection`); }
+  ctx.push(`${fmt(p.best)} % de chances d'avoir le meilleur score de ${esc(p.team)}`);
+  const res = [];
+  if (isLocked(p)) res.push(`verrouillé jusqu'au ${dm(p.lock.until)} 🔒`);
+  if (p.lock && p.lock.today) res.push("déjà pické ce jour");
+  if (p.status === "PROBABLE") res.push("statut Probable");
+  if (p.std != null && r.refs.std != null && p.std > r.refs.std + 4) res.push(`profil irrégulier (écart-type ${fmt(p.std)})`);
+  if (p.mover) res.push("arrivé récemment dans l'équipe, peu de matchs pour l'évaluer");
+  return `${why} ${form} Contexte : ${ctx.join(" ; ")}.${res.length ? ` Réserve : ${res.join(", ")}.` : ""}`;
+}
+function topRowHtml(i, r){
+  const c = r.top[i], p = c.p, lab = r.labels[i], opt = topOption(p, r.date), cls = {"Évident": "ev", "Solide": "so", "Disputé": "di"}[lab.lab];
+  const ht = (r.day.heat.teams || []).find(t => t.team === p.opp);
+  const act = r.day.has_results ? (p.dnp ? `<span class="st out">N'a pas joué</span>` : p.actual != null ? `<span class="st ok">Score réel ${p.actual}</span>` : "") : "";
+  return `<div class="tpc" data-id="${p.id}" data-game="${esc(p.game)}"><div class="rkc"><span class="rk">${i + 1}</span><span class="lb ${cls}">${lab.lab}</span></div>
+    <div class="bd"><div class="nm"><b>${esc(p.name)}</b><span>${esc(p.pos)} · ${esc(p.team)} ${p.home ? "vs" : "@"} ${esc(p.opp)} · ${esc(p.time)}</span></div>
+    <div class="bdg">${statusHtml(p)}${act}</div>
+    <div class="kv kv4"><div class="now"><b>${fmt(p.proj)}</b><span>proj.</span></div><div><b>${fmt(p.l10)}</b><span>10 j</span><span class="n">${p.n10} m.</span></div><div><b>${fmt(p.l30)}</b><span>30 j</span><span class="n">${p.n30} m.</span></div><div><b>${fmt(p.season)}</b><span>saison</span><span class="n">${p.season_n} m.</span></div></div>
+    <div class="bdg"><span class="st info">Indice ${fmt(c.idx)}</span><span class="st info">Best ${esc(p.team)} ${fmt(p.best)} %</span>${p.opp_delta != null ? `<span class="st info">${esc(p.pos)} vs ${esc(p.opp)} ${sgn(p.opp_delta)}</span>` : ""}${ht && ht.ALL ? `<span class="st info">Tous ${sgn(ht.ALL.delta)}</span>` : ""}${p.adj && p.adj.abs >= 0.5 ? `<span class="st ok">Absences ${sgn(p.adj.abs)}</span>` : ""}${oddsTxt(gameOf(r.day, p)) ? `<span class="st info">${esc(oddsTxt(gameOf(r.day, p)))}</span>` : ""}</div>
+    <p class="tcom">${topComment(i, r)}</p>${opt ? `<p class="topt">${esc(opt.text)}</p>` : ""}</div></div>`;
+}
+function drawTop(){
+  if (!topDay || !ROOT.days[topDay]) topDay = ORDER.find(d => !ROOT.days[d].has_results && ROOT.days[d].players.length) || ORDER[ORDER.length - 1];
+  const days = ORDER.filter(d => ROOT.days[d].players.length);
+  $("#topDays").innerHTML = days.map(d => `<button class="dchip" data-d="${d}" aria-pressed="${d === topDay}">${shortDay(d)}<small>${ROOT.days[d].games.length} matchs${ROOT.days[d].has_results ? " · joué" : ""}</small></button>`).join("");
+  const cur = $("#topDays").querySelector('[aria-pressed="true"]'); if (cur) $("#topDays").scrollLeft = cur.offsetLeft - ($("#topDays").clientWidth - cur.offsetWidth) / 2;
+  const r = topRanking(topDay, topHideLock); r.date = topDay;
+  const th = r.day.theme;
+  $("#topTheme").hidden = !th; if (th) $("#topTheme").innerHTML = `★ <b>${esc(th.title)}</b> : ${th.filter ? "seuls les joueurs exo éligibles sont classés." : "aucun filtre sur les joueurs, rappel de la règle du jour."}`;
+  $("#topSub").innerHTML = `${esc(longDay(topDay))} · ${r.n} joueur${r.n > 1 ? "s" : ""} classable${r.n > 1 ? "s" : ""} (exo, sans Out, Doubtful ni Questionable). Du plus évident au dixième.`;
+  $("#topList").innerHTML = r.top.length ? r.top.map((_, i) => topRowHtml(i, r)).join("") : `<p class="hint">Aucun joueur classable ce jour-là.</p>`;
+  const q = $("#topQ"); q.hidden = !r.q.length;
+  q.innerHTML = r.q.length ? `<h3>À surveiller : Questionable</h3><p class="hint" style="margin:0 0 8px">Jamais retenus dans les 10. Classement recalculé comme s'il jouait (chacun séparément).</p>` + r.q.map(x => `<div class="tq"><b>${esc(x.p.name)}</b> (${esc(x.p.team)}, ${esc(stLabel[x.p.status] || x.p.status)}) : s'il joue, il passe <b>n°${x.rank}</b> (projection ${fmt(x.p.proj)}, indice ${fmt(x.idx)})${x.pushed ? ` et décale ${esc(x.pushed.name)}` : ""}.</div>`).join("") : "";
+  const k = topK();
+  $("#topHowBody").innerHTML = `<p><b>Qui est classé.</b> Les joueurs exo (hors liste des interdits), compatibles avec la soirée à thème, sans statut Out, Doubtful ni Questionable. Probable et sans statut comptent à 100 %. Les verrouillés restent classés, avec un badge 🔒 : le bouton les masque.</p>
+    <p><b>L'indice</b> est en points, comparable à la projection : <i>projection − ${k.kappa} × (écart-type de ses scores − écart-type médian du jour) + bonus plafond</i>. Le bonus plafond vaut ${k.best_w} point par point de % de chances d'avoir le meilleur score de son équipe (au-dessus de la médiane du jour), borné à ±${k.best_cap}. La projection contient déjà le domicile, le repos, le poste contre équipe et les absences de coéquipiers : ils ne sont pas recomptés.</p>
+    <p><b>L'étiquette.</b> Évident : au moins 3 points d'indice d'avance sur le suivant, et ses moyennes 10 j, 30 j et saison soutiennent la projection. Disputé : moins de 1 point d'avance. Solide : entre les deux.</p>
+    <p><b>Contexte.</b> Poste contre équipe, tous postes et mode best pick de la défense adverse sont affichés dans le commentaire sans changer le rang. L'option sur 30 jours compare ce soir à ses autres soirées projetées des 14 prochains jours (calendrier et blessures de ces jours-là encore incertains).</p>
+    <p class="hint">Réglages prudents, non encore validés sur une saison réelle : <code>python ttfl.py backtest</code> (section 7) vérifie que ce classement ne fait pas moins bien que la projection seule. Une différence de moins de 1,5 point sur le score du n°1 n'est de toute façon pas mesurable sur une saison.</p>`;
+}
+$("#topDays").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b){ topDay = b.dataset.d; drawTop(); } });
+$("#topHideLock").addEventListener("input", e => { topHideLock = e.target.checked; drawTop(); });
+$("#topList").addEventListener("click", e => { const c = e.target.closest(".tpc"); if (!c) return;
+  D = {...ROOT.days[topDay], date: topDay, meta: ROOT.meta, generated: ROOT.generated}; openSheet(+c.dataset.id, c.dataset.game); });
+
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "stats") { showPage("Stats"); drawStats(); }
+  else if (h === "top10") { showPage("Top"); drawTop(); }
+  else if (h === "plan") { showPage("Plan"); drawPlan(); }
+  else if (h === "postes") { showPage("Postes"); drawPostes(); }
+  else if (h === "injury") { showPage("Injury"); drawInjury(); }
+  else if (h === "conseils" || ROOT.days[h]) { showPage("Conseils"); drawPills(); setDay(ROOT.days[h] ? h : defaultDay()); }   // #AAAA-MM-JJ ouvre directement ce jour
+  else { showPage("Home"); drawHome(); }
+}
+
+/* ---------- démarrage ---------- */
+drawPills();
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
