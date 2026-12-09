@@ -3035,6 +3035,8 @@ def cmd_auto(a):
     mode, why = auto_decision(now, last_full, load_schedule())
     if a.force:
         mode, why = a.force, "forcee a la main"
+    if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES"):   # GitHub : stats.nba.com bloque ses serveurs
+        mode, why = "legere", why + " ; box scores fournis par le telephone"
     if a.simulation:
         print(f"Maintenant : {now:%d/%m %H:%M} (Paris). Derniere mise a jour complete : {last_full or 'jamais'}.")
         print(f"Decision : {mode.upper()} - {why}")
