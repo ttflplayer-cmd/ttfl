@@ -189,6 +189,13 @@ a.nav{display:flex;align-items:center;justify-content:center;text-decoration:non
 .plr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.plr:first-of-type{border-top:0}
 .plr .pn{flex:1;min-width:0;cursor:pointer}.plr .pn b{font-weight:700}.plr .pn span{display:block;font-size:13px;color:var(--ink2)}
 .plr .pv{font:800 20px var(--display);min-width:44px;text-align:right}
+.plr .pn .pdet{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.plr .pv small{display:block;font:500 11px var(--body);color:var(--ink2);text-align:right}
+.plc{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.plc:first-child{border-top:0}
+.plc b{display:block}.plc span{display:block;font-size:12.5px;color:var(--ink2)}
+.plc .seg{display:flex;flex:0 0 auto}.plc .seg button{width:34px;height:34px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;margin-left:-1.5px}
+.plc .seg button:first-child{border-radius:8px 0 0 8px}.plc .seg button:last-child{border-radius:0 8px 8px 0}
+.plc .seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .plr .pn .st{display:inline-block;width:auto;margin:2px 4px 0 0;font-size:12px;padding:1px 6px}
 .plr.pick{background:#D5EFE9;border-radius:8px;padding:8px;border-top:0;margin-bottom:4px}.plr.pick .pv{color:#0B4F4A}
 .plx{flex:0 0 auto;border:1.5px solid var(--line);background:var(--soft);border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;color:var(--ink2)}
@@ -345,9 +352,10 @@ td.clk{cursor:pointer;text-decoration:underline dotted rgba(0,0,0,.28);text-unde
   <div class="sub1" id="plSub"></div>
   <p class="hint" style="margin:0 0 6px">Jours à planifier (touche pour cocher ou décocher) :</p>
   <div class="scroll-x" id="plDays" aria-label="Jours à planifier"></div>
+  <details class="sec" id="plCritBox"><summary>Critères et pondération</summary><div class="in"><p class="hint" style="margin:0 0 8px">Note = projection + critères. 0 = critère ignoré, 1 = poids conseillé, 2 = double. Seule la projection a été validée par le backtest ; les autres critères sont des choix de prudence.</p><div id="plCrit"></div></div></details>
   <div id="plList"></div>
   <section id="plExcl" hidden></section>
-  <details class="sec"><summary>Comment c'est calculé</summary><div class="in"><p>Pour les jours cochés, l'outil cherche la combinaison qui donne le <b>meilleur total de projections</b>, avec un joueur par jour et chaque joueur une seule fois (règle des 30 jours). Un joueur fort peut donc être placé sur le jour où il manque le plus d'alternatives, plutôt que sur son meilleur match.</p>
+  <details class="sec"><summary>Comment c'est calculé</summary><div class="in"><p>Pour les jours cochés, l'outil cherche la combinaison qui donne la <b>meilleure note totale</b> (projection corrigée par les critères pondérés), avec un joueur par jour et chaque joueur une seule fois (règle des 30 jours). Un joueur fort peut donc être placé sur le jour où il manque le plus d'alternatives, plutôt que sur son meilleur match.</p>
   <p>Candidats : joueurs exo, compatibles avec la soirée à thème, non verrouillés par tes picks, sans statut Out ni Doubtful. Les Questionable restent proposés, avec leur statut affiché.</p>
   <p>✕ écarte un joueur de tous les jours (par exemple déjà pris dans ta vraie partie, ou que tu ne veux pas). La liste des écartés est gardée dans ce navigateur : touche un nom pour le rétablir. Les blessures des jours lointains ne sont pas encore connues : refais le plan chaque matin.</p></div></details>
 </main>
@@ -668,8 +676,8 @@ function renderSheet(p){
       : p.season_n >= ROOT.meta.min_games
       ? `${p.season_n} matchs en ${ROOT.meta.seasons[0]} (moyenne brute ${fmt(p.season_raw)}) comptent pour <b>${p.season_w} %</b> de l'estimation. Le reste vient de ${ROOT.meta.seasons[1]} (${fmt(p.prior)}, ${p.prior_n} matchs). Elle passera à 100 % à ${ROOT.meta.full_games} matchs.`
       : `Moins de ${ROOT.meta.min_games} matchs en ${ROOT.meta.seasons[0]} : l'estimation vient de ${ROOT.meta.seasons[1]} (${fmt(p.prior)}, ${p.prior_n} matchs).`}</p>
-    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Moyennes 10 et 30 jours.</b> Elles sont <b>brutes</b> (sans correction) et pèsent ${Math.round(ROOT.meta.w[0] * 100)} % et ${Math.round(ROOT.meta.w[1] * 100)} % de la base, la saison ${Math.round(ROOT.meta.w[2] * 100)} %. Elles n'entrent dans la projection qu'<b>à partir de ${ROOT.meta.min_games} matchs en ${ROOT.meta.seasons[0]}</b>, et seulement si la fenêtre contient au moins un match. ${p.season_n >= ROOT.meta.min_games
-      ? `Pour ce joueur : <b>dans la projection</b>${p.n10 ? "" : " (aucun match sur 10 jours : la moyenne 10 jours est ignorée)"}.`
+    <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Moyennes 10 et 30 jours.</b> Elles sont <b>brutes</b> (sans correction) et pèsent ${Math.round(ROOT.meta.w[0] * 100)} % et ${Math.round(ROOT.meta.w[1] * 100)} % de la base, la saison ${Math.round(ROOT.meta.w[2] * 100)} %. Elles n'entrent dans la projection qu'<b>à partir de ${ROOT.meta.min_games} matchs en ${ROOT.meta.seasons[0]}</b>, et seulement si la fenêtre contient assez de matchs : <b>${ROOT.meta.min10 || 2} sur 10 jours, ${ROOT.meta.min30 || 3} sur 30 jours</b> (un seul gros match ne doit pas gonfler la projection). Une fenêtre écartée laisse son poids aux autres. ${p.season_n >= ROOT.meta.min_games
+      ? `Pour ce joueur : <b>dans la projection</b>${[p.n10 < (ROOT.meta.min10 || 2) ? `10 jours ignorée (${p.n10} match${p.n10 > 1 ? "s" : ""})` : "", p.n30 < (ROOT.meta.min30 || 3) ? `30 jours ignorée (${p.n30} match${p.n30 > 1 ? "s" : ""})` : ""].filter(Boolean).map((x, i) => (i ? ", " : " : moyenne ") + x).join("")}.`
       : `Pour ce joueur : <b>pas encore</b> (${p.season_n} match${p.season_n > 1 ? "s" : ""} sur ${ROOT.meta.min_games}). Elles sont affichées mais n'influencent pas la projection.`}</p>
     <p class="hint" style="font-size:15px;margin:0 0 8px"><b>${p.home ? "Domicile" : "Extérieur"}.</b> On compare sa moyenne ${p.home ? "à domicile" : "à l'extérieur"} à sa moyenne générale, et on n'applique qu'une fraction de cet écart, qui grandit avec le nombre de matchs : <b>n / (n + ${ROOT.meta.split_k})</b>, à partir de ${ROOT.meta.min_games} matchs dans ce contexte. Un écart observé sur quelques dizaines de matchs est surtout du hasard : la valeur ${ROOT.meta.split_k} est provisoire, le backtest en mesure la bonne. ${ROOT.meta.seasons[1]} complète le décompte pour ceux qui ont joué ; un rookie n'a que ${ROOT.meta.seasons[0]}. Ce soir : <b>${p.venue_n} match${p.venue_n > 1 ? "s" : ""}</b>${p.prior_n ? ` (dont ${p.venue_n_cur} en ${ROOT.meta.seasons[0]})` : ""}, ${p.venue_n >= ROOT.meta.min_games ? `soit <b>${p.venue_w} %</b> de l'écart (${sgn(p.adj.home)})` : `<b>aucun impact</b> tant qu'il n'en a pas ${ROOT.meta.min_games}`}.</p>
     <p class="hint" style="font-size:15px;margin:0 0 8px"><b>Repos (${restLabel[p.rest_today].toLowerCase()}).</b> Même règle, avec le repos de l'équipe : B2B, 1 jour, 2 jours et plus. Ce soir : <b>${p.rest_n} match${p.rest_n > 1 ? "s" : ""}</b> dans cette situation${p.prior_n ? ` (dont ${p.rest_n_cur} en ${ROOT.meta.seasons[0]})` : ""}, ${p.rest_n >= ROOT.meta.min_games ? `soit <b>${p.rest_w} %</b> de l'écart (${sgn(p.adj.rest)})` : `<b>aucun impact</b> tant qu'il n'en a pas ${ROOT.meta.min_games}`}.</p>
@@ -986,10 +994,33 @@ let plExcl = new Set(), plOff = new Set();
 try { plExcl = new Set(JSON.parse(localStorage.getItem("ttfl_plan_excl") || "[]")); plOff = new Set(JSON.parse(localStorage.getItem("ttfl_plan_off") || "[]")); } catch (e) {}
 const plSave = () => { try { localStorage.setItem("ttfl_plan_excl", JSON.stringify([...plExcl])); localStorage.setItem("ttfl_plan_off", JSON.stringify([...plOff])); } catch (e) {} };
 const planDays = () => ORDER.filter(d => !ROOT.days[d].has_results && ROOT.days[d].players.length);
-function planCands(d){
+/* note multicritere (en points, comparable a la projection) = projection + criteres ponderes */
+const PL_CRIT = [
+  {k: "dispo", lab: "Disponibilité", help: "retire la part de la projection perdue s'il ne joue pas (Questionable 50 %, sans statut 95 %…)"},
+  {k: "plaf", lab: "Plafond", help: "bonus s'il a plus de chances que la moyenne d'être le meilleur de son équipe (borné à ±1,5 pt)"},
+  {k: "reg", lab: "Régularité", help: "malus si ses scores varient beaucoup d'un match à l'autre"},
+  {k: "res", lab: "Réserve", help: "malus s'il a une bien meilleure soirée dans les 14 jours suivants, hors jours cochés"},
+];
+const PL_W_DEF = {dispo: 1, plaf: 1, reg: 1, res: 1};
+let plW = {...PL_W_DEF};
+try { plW = {...PL_W_DEF, ...JSON.parse(localStorage.getItem("ttfl_plan_w") || "{}")}; } catch (e) {}
+function planScore(p, d, refs, days){
+  const k = topK(), parts = {};
+  parts.dispo = -plW.dispo * p.proj * (1 - (p.p_play ?? 95) / 100);
+  parts.plaf = plW.plaf * Math.max(-k.best_cap, Math.min(k.best_cap, k.best_w * ((p.best ?? refs.best) - refs.best)));
+  parts.reg = -plW.reg * k.kappa * ((p.std ?? refs.std) - refs.std);
+  let later = null;
+  const lim = new Date(d + "T12:00:00Z"); lim.setUTCDate(lim.getUTCDate() + 14); const limIso = lim.toISOString().slice(0, 10);
+  for (const x of ORDER){ if (x <= d || x > limIso || days.includes(x) || !ROOT.days[x] || ROOT.days[x].has_results) continue;
+    const q = ROOT.days[x].players.find(y => y.id === p.id); if (q && (!later || q.proj > later.proj)) later = {d: x, proj: q.proj}; }
+  parts.res = later ? -plW.res * 0.3 * Math.max(0, later.proj - p.proj) : 0;
+  return {note: p.proj + parts.dispo + parts.plaf + parts.reg + parts.res, parts, later};
+}
+function planCands(d, days){
   const day = ROOT.days[d], th = day.theme;
+  const refs = {std: medianOf(day.players.map(p => p.std)), best: medianOf(day.players.map(p => p.best))};
   return day.players.filter(p => !p.exo && !(th && th.filter && !p.theme_ok) && !isLocked(p) && !TOP_OUT.includes(p.status) && !plExcl.has(String(p.id)))
-                    .sort((a, b) => b.proj - a.proj).slice(0, 25);
+                    .map(p => ({...p, sc: planScore(p, d, refs, days)})).sort((a, b) => b.sc.note - a.sc.note).slice(0, 25);
 }
 /* affectation optimale jours x joueurs (methode hongroise, maximise la somme des projections ; colonnes « pas de pick » a 0) */
 function hungarianMax(W){            // W : n lignes x m colonnes (n <= m), renvoie la colonne choisie pour chaque ligne
@@ -1015,20 +1046,26 @@ function hungarianMax(W){            // W : n lignes x m colonnes (n <= m), renv
   return res;
 }
 function planSolve(days){
-  const cands = days.map(planCands), ids = [...new Set(cands.flat().map(p => p.id))];
+  const cands = days.map(d => planCands(d, days)), ids = [...new Set(cands.flat().map(p => p.id))];
   if (!days.length) return {picks: [], cands, total: 0};
   const cols = ids.length + days.length;                 // + une colonne « pas de pick » par jour
-  const W = days.map((d, i) => { const row = new Array(cols).fill(-1e6); cands[i].forEach(p => { row[ids.indexOf(p.id)] = p.proj; }); row[ids.length + i] = 0; return row; });
+  const W = days.map((d, i) => { const row = new Array(cols).fill(-1e6); cands[i].forEach(p => { row[ids.indexOf(p.id)] = p.sc.note; }); row[ids.length + i] = 0; return row; });
   const sol = hungarianMax(W);
   const picks = sol.map((c, i) => c < ids.length ? cands[i].find(p => p.id === ids[c]) : null);
-  return {picks, cands, total: picks.reduce((s, p) => s + (p ? p.proj : 0), 0)};
+  return {picks, cands, total: picks.reduce((s, p) => s + (p ? p.sc.note : 0), 0), totalProj: picks.reduce((s, p) => s + (p ? p.proj : 0), 0)};
 }
 function drawPlan(){
   const all = planDays(), days = all.filter(d => !plOff.has(d));
   $("#plDays").innerHTML = all.map(d => `<button class="dchip" data-d="${d}" aria-pressed="${!plOff.has(d)}">${shortDay(d)}<small>${ROOT.days[d].games.length} matchs${ROOT.days[d].theme ? " · ★" : ""}</small></button>`).join("");
   const r = planSolve(days), used = new Set(r.picks.filter(Boolean).map(p => p.id));
-  $("#plSub").innerHTML = `${days.length} jour${days.length > 1 ? "s" : ""} coché${days.length > 1 ? "s" : ""} sur ${all.length} · total projeté du plan : <b>${fmt(r.total)}</b>`;
-  const row = (p, d, cls) => `<div class="plr ${cls}"><div class="pn" data-id="${p.id}" data-d="${d}" data-game="${esc(p.game)}"><b>${esc(p.name)}</b> ${statusHtml(p)}<span>${esc(p.pos)} · ${esc(p.team)} ${p.home ? "vs" : "@"} ${esc(p.opp)} · best ${fmt(p.best)} %${cls ? "" : (used.has(p.id) ? " · déjà placé un autre jour" : "")}</span></div><span class="pv">${fmt(p.proj)}</span><button class="plx" data-x="${p.id}" aria-label="Écarter ${esc(p.name)}">✕</button></div>`;
+  $("#plSub").innerHTML = `${days.length} jour${days.length > 1 ? "s" : ""} coché${days.length > 1 ? "s" : ""} sur ${all.length} · note totale <b>${fmt(r.total)}</b> (projections : ${fmt(r.totalProj)})`;
+  $("#plCrit").innerHTML = PL_CRIT.map(c => `<div class="plc"><div><b>${c.lab}</b><span>${c.help}</span></div><div class="seg">${[[0, "0"], [0.5, "½"], [1, "1"], [2, "2"]].map(([v, l]) => `<button data-w="${c.k}" data-v="${v}" aria-pressed="${plW[c.k] === v}">${l}</button>`).join("")}</div></div>`).join("")
+    + `<button class="dchip" data-w="*" style="margin-top:6px">Poids par défaut</button>`;
+  const part = (v, lab) => Math.abs(v) >= 0.05 ? ` · ${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} ${lab}` : "";
+  const row = (p, d, cls) => { const s = p.sc.parts;
+    return `<div class="plr ${cls}"><div class="pn" data-id="${p.id}" data-d="${d}" data-game="${esc(p.game)}"><b>${esc(p.name)}</b> ${statusHtml(p)}<span>${esc(p.pos)} · ${esc(p.team)} ${p.home ? "vs" : "@"} ${esc(p.opp)}${cls ? "" : (used.has(p.id) ? " · déjà placé un autre jour" : "")}</span>
+      <span class="pdet">proj. ${fmt(p.proj)} · joue à ${p.p_play ?? 95} %${part(s.dispo, "dispo")}${part(s.plaf, "plafond")}${part(s.reg, "régularité")}${part(s.res, `réserve (${fmt(p.sc.later && p.sc.later.proj)} le ${p.sc.later ? dm(p.sc.later.d) : ""})`)}</span></div>
+      <span class="pv">${fmt(p.sc.note)}<small>note</small></span><button class="plx" data-x="${p.id}" aria-label="Écarter ${esc(p.name)}">✕</button></div>`; };
   $("#plList").innerHTML = days.map((d, i) => { const pk = r.picks[i], th = ROOT.days[d].theme;
     const alts = r.cands[i].filter(p => !pk || p.id !== pk.id).slice(0, 4);
     return `<section class="pld"><h3>${esc(longDay(d))}${th ? `<small>★ ${esc(th.title)}</small>` : ""}</h3>${pk ? row(pk, d, "pick") : `<p class="hint">Aucun joueur disponible ce jour-là.</p>`}${alts.map(p => row(p, d, "")).join("")}</section>`; }).join("")
@@ -1042,6 +1079,9 @@ $("#plList").addEventListener("click", e => {
   const x = e.target.closest("[data-x]"); if (x){ plExcl.add(x.dataset.x); plSave(); drawPlan(); return; }
   const n = e.target.closest(".pn"); if (n){ D = {...ROOT.days[n.dataset.d], date: n.dataset.d, meta: ROOT.meta, generated: ROOT.generated}; openSheet(+n.dataset.id, n.dataset.game); }
 });
+$("#plCrit").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return;
+  if (b.dataset.w === "*") plW = {...PL_W_DEF}; else plW[b.dataset.w] = +b.dataset.v;
+  try { localStorage.setItem("ttfl_plan_w", JSON.stringify(plW)); } catch (e) {} drawPlan(); });
 $("#plExcl").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; if (b.dataset.r === "*") plExcl.clear(); else plExcl.delete(b.dataset.r); plSave(); drawPlan(); });
 
 /* ---------- TOP 10 du soir ---------- */

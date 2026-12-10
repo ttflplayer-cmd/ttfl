@@ -49,6 +49,7 @@ AUTO_DOWNLOAD_NAME = "TTFL.html"   # copie de la page dans Telechargements, touj
 W_L10, W_L30, W_SEASON = 1 / 3, 1 / 3, 1 / 3   # poids de la projection de base (backtest 2025-26 : 40/30/30 est nettement moins precis, dans les deux periodes)
 # --- Correction du petit echantillon (debut de saison) ---
 MIN_GAMES_CURRENT = 3   # en dessous, la nouvelle saison est ignoree (1-2 matchs = du bruit)
+MIN_L10_GAMES, MIN_L30_GAMES = 2, 3   # une fenetre 10 j / 30 j n'entre dans la base qu'avec au moins ce nombre de matchs (1 match = un coup de chaud)
 SPLIT_K = 100.0         # domicile / repos : on applique la fraction n / (n + K) de l'ecart observe. Retenu apres backtest 2025-26 : toute valeur K >= 160 equivaut a 'aucun ajustement' (ecart de RMSE < 0,01), K < 80 degrade nettement
 FULL_TRUST_GAMES = 12   # a partir de 12 matchs, la saison en cours compte a 100 % (avant : n / 12)
 # --- Best pick de l'equipe (simulation) ---
@@ -479,42 +480,62 @@ def pdf_to_text(pdf: bytes) -> str:
 
 
 def parse_official_text(text: str) -> dict:
-    """{date ISO: {"players": {nom normalise: [statut, raison, nom affiche, equipe]}, "missing": [equipes sans rapport]}}"""
+    """{date ISO: {"players": {nom normalise: [statut, raison, nom affiche, equipe]}, "missing": [equipes sans rapport]}}
+    Texte de pdftotext -layout : une ligne vide separe deux joueurs ; quand la raison tient sur plusieurs lignes, son debut est
+    AU-DESSUS de la ligne du joueur et sa fin EN DESSOUS (texte centre verticalement dans la case). On lit donc bloc par bloc."""
     re_date = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
     re_time = re.compile(r"\b\d{1,2}:\d{2}\s*\([A-Za-z]{2,}\)")
     re_match = re.compile(r"\b[A-Z]{2,4}@[A-Z]{2,4}\b")
     re_row = re.compile(r"^(?P<name>.+?,\s*\S+(?:\s+\S+)?)\s+(?P<st>" + STATUS_RE + r")\b(?P<reason>.*)$")
+    re_team = [(re.compile(r"\s+".join(map(re.escape, full.split()))), tri) for full, tri in TEAM_FULL.items()]
     days, cur_date, cur_team, last = {}, None, None, None
-    for raw in text.splitlines():
+    blocks, blk = [], []
+    for raw in text.splitlines() + [""]:
         line = raw.strip()
-        if not line or line.startswith("Page ") or "Game Date" in line or line.startswith("Injury Report"):
+        if line.startswith("Page ") or "Game Date" in line or line.startswith("Injury Report"):
+            continue                      # en-tetes et pieds de page : n'interrompent pas un bloc coupe par un saut de page
+        if not line:
+            if blk:
+                blocks.append(blk)
+                blk = []
             continue
-        m = re_date.search(line)
-        if m:
-            cur_date = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
-        for full, tri in TEAM_FULL.items():
-            if full in line:
-                cur_team = tri
-                line = line.replace(full, "  ", 1)
-                break
-        line = re_match.sub("  ", re_time.sub("  ", re_date.sub("  ", line))).strip()
-        if cur_date is None or not line:
+        blk.append(line)
+    for blk in blocks:
+        rows = []                         # (statut, nom, raison sur la ligne du joueur, equipe) ou ("", texte)
+        for line in blk:
+            m = re_date.search(line)
+            if m:
+                cur_date = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+            for rx, tri in re_team:
+                if rx.search(line):
+                    cur_team = tri
+                    line = rx.sub("  ", line, count=1)
+                    break
+            line = re_match.sub("  ", re_time.sub("  ", re_date.sub("  ", line))).strip()
+            if cur_date is None or not line:
+                continue
+            day = days.setdefault(cur_date, {"players": {}, "missing": []})
+            if "NOT YET SUBMITTED" in line.upper():
+                if cur_team and cur_team not in day["missing"]:
+                    day["missing"].append(cur_team)
+                continue
+            r = re_row.match(line)
+            rows.append(("row", r, cur_date, cur_team) if r else ("txt", line))
+        idx = [k for k, x in enumerate(rows) if x[0] == "row"]
+        if not idx:                       # bloc sans joueur : suite d'une raison coupee par un saut de page
+            if last:
+                d0, k0 = last
+                days[d0]["players"][k0][1] = (days[d0]["players"][k0][1] + " " + " ".join(x[1] for x in rows)).strip()
             continue
-        day = days.setdefault(cur_date, {"players": {}, "missing": []})
-        if "NOT YET SUBMITTED" in line.upper():
-            if cur_team and cur_team not in day["missing"]:
-                day["missing"].append(cur_team)
-            last = None
-            continue
-        r = re_row.match(line)
-        if r:
+        for n, k in enumerate(idx):       # en principe un joueur par bloc ; s'il y en a plusieurs, chaque texte va au joueur le plus proche au-dessus
+            _, r, d0, team = rows[k]
+            before = [x[1] for x in rows[:k] if x[0] == "txt"] if n == 0 else []
+            after = [x[1] for x in rows[k + 1:(idx[n + 1] if n + 1 < len(idx) else len(rows))] if x[0] == "txt"]
             last_name, first = [x.strip() for x in r.group("name").split(",", 1)]
             key = norm(f"{first} {last_name}")
-            day["players"][key] = [r.group("st"), r.group("reason").strip(), f"{first} {last_name}", cur_team]
-            last = (cur_date, key)
-        elif last:   # la raison continue sur la ligne suivante
-            d0, k0 = last
-            days[d0]["players"][k0][1] = (days[d0]["players"][k0][1] + " " + line).strip()
+            reason = " ".join(before + [r.group("reason").strip()] + after)
+            days[d0]["players"][key] = [r.group("st"), re.sub(r"\s+", " ", reason).strip(), f"{first} {last_name}", team]
+            last = (d0, key)
     return days
 
 
@@ -1725,9 +1746,9 @@ def build(first: pd.Timestamp, n_days: int, offline: bool, lock_days: int, oracl
                     l30 = gl[gl.date >= as_of - pd.Timedelta(days=30)]
                     parts = [(season_est, W_SEASON)]
                     if n_cur >= MIN_GAMES_CURRENT:   # sous le seuil, rien de la nouvelle saison n'entre dans la base
-                        if len(l10):
+                        if len(l10) >= MIN_L10_GAMES:
                             parts.append((l10.ttfl.mean(), W_L10))
-                        if len(l30):
+                        if len(l30) >= MIN_L30_GAMES:
                             parts.append((l30.ttfl.mean(), W_L30))
                     base = sum(v * w for v, w in parts) / sum(w for _, w in parts)
 
@@ -1747,9 +1768,9 @@ def build(first: pd.Timestamp, n_days: int, offline: bool, lock_days: int, oracl
                         pr_b = prev["boost"].mean() if len(prev) else 0.0
                         if n_cur >= MIN_GAMES_CURRENT:
                             parts_b = [(w_cur * cur["boost"].mean() + (1 - w_cur) * pr_b, W_SEASON)]
-                            if len(l10):
+                            if len(l10) >= MIN_L10_GAMES:
                                 parts_b.append((l10["boost"].mean(), W_L10))
-                            if len(l30):
+                            if len(l30) >= MIN_L30_GAMES:
                                 parts_b.append((l30["boost"].mean(), W_L30))
                         else:
                             parts_b = [(pr_b, W_SEASON)]
@@ -1939,7 +1960,7 @@ def build(first: pd.Timestamp, n_days: int, offline: bool, lock_days: int, oracl
         "logs": logs, "best_games": best_games,
         "order": order, "days": days_out, "generated": dt.datetime.now(PARIS).strftime("%d/%m/%Y %H:%M"),
         "meta": {"lock_days": lock_days, "seasons": seasons, "injuries": inj["src"],
-                 "w": [W_L10, W_L30, W_SEASON], "min_rotation": MIN_ROTATION, "n_picks": len(picks),
+                 "w": [W_L10, W_L30, W_SEASON], "min10": MIN_L10_GAMES, "min30": MIN_L30_GAMES, "min_rotation": MIN_ROTATION, "n_picks": len(picks),
                  "data_end": data_end.strftime("%Y-%m-%d"),
                  "min_games": MIN_GAMES_CURRENT, "full_games": FULL_TRUST_GAMES,
                  "n_sim": N_SIM, "history_days": HISTORY_DAYS, "split_k": SPLIT_K, "top": {"kappa": TOP_KAPPA, "best_w": TOP_BEST_W, "best_cap": TOP_BEST_CAP}, "opp_prior_weight": OPP_PRIOR_WEIGHT, "opp_k": K_OPP if OPP_ADJUST_PLAYERS else K_OPP_RAW, "opp_adjusted": OPP_ADJUST_PLAYERS, "redis": redis_meta, "exo_total": len(EXO_PLAYERS), "exo_matched": len(EXO_PLAYERS) - len(exo_missing), "min_mpg": MIN_MPG},
@@ -2149,7 +2170,8 @@ def robustness_report(df: pd.DataFrame, exclude_exo: bool = False) -> list[str]:
     n3 = df.season_n.to_numpy() >= MIN_GAMES_CURRENT
 
     def alt_base(w10, w30, ws):
-        has10, has30 = n3 & ~np.isnan(l10), n3 & ~np.isnan(l30)
+        has10 = n3 & ~np.isnan(l10) & (df.n10.to_numpy() >= MIN_L10_GAMES)
+        has30 = n3 & ~np.isnan(l30) & (df.n30.to_numpy() >= MIN_L30_GAMES)
         num = ws * s_ + np.where(has10, w10 * np.nan_to_num(l10), 0) + np.where(has30, w30 * np.nan_to_num(l30), 0)
         return num / (ws + np.where(has10, w10, 0) + np.where(has30, w30, 0))
     chk = np.abs(alt_base(W_L10, W_L30, W_SEASON) - comp["base"])
@@ -2240,7 +2262,7 @@ def cmd_backtest(a):
             if p["actual"] is not None and p["mpg"] is not None and p["mpg"] >= MIN_MPG and (p.get("hist_n") or 0) >= 3:
                 rows.append(dict(day=iso, game=p["game"], team=p["team"], id=p["id"], actual=p["actual"], proj=p["proj"], adj=p["adj"].get("abs") or 0.0,
                                  proj0=p.get("proj_noabs", p["proj"]), best=p["best"], best0=p.get("best_noabs", p["best"]), emb=p.get("emb") or 0.0, mpg=p["mpg"], std=p.get("std"), opp_alt=p.get("opp_alt"), base=p["base"], a_home=p["adj"]["home"], a_rest=p["adj"]["rest"], a_opp=p["adj"]["opp"],
-                                 l10=p["l10"], l30=p["l30"], season=p["season"], season_n=p["season_n"], exo=bool(p.get("exo")),
+                                 l10=p["l10"], l30=p["l30"], n10=p.get("n10", 0), n30=p.get("n30", 0), season=p["season"], season_n=p["season_n"], exo=bool(p.get("exo")),
                                  n_home=p["venue_n"], gap_home=p["venue_delta"], n_rest=p["rest_n"], gap_rest=p["rest_delta"],
                                  key_out=p.get("n_key_out", 0), is_best=p["actual_best"]))
         print(f"  {i}/{len(days)} {iso} : {sum(1 for r in rows if r['day'] == iso)} joueurs ({time.time() - t0:.0f} s)")
