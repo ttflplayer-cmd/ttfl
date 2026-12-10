@@ -44,7 +44,9 @@ jobs:
           python-version: "3.12"
 
       - name: Modules
-        run: pip install nba_api pandas numpy requests tzdata pypdf
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null   # pdftotext : lecture fidele du rapport officiel NBA (PDF)
+          pip install nba_api pandas numpy requests tzdata pypdf
 
       - name: Mise a jour TTFL
         env:
