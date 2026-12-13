@@ -1,0 +1,220 @@
+Modele de redistribution : equipe (REDIS_GAMMA = 1.5)
+Backtest sur 37 soirees, 5364 performances (joueurs a 12 min et plus de moyenne). Presence des joueurs : celle du soir meme (les blessures passees ne sont pas connues).
+
+Projection, en points TTFL. Erreur = ecart quadratique moyen (plus bas = mieux) ; biais = reel - projection :
+                                               sans redistrib.     avec  biais sans  biais avec
+  tous les joueurs (n=5364)                              11.48    11.34        0.33        0.18   test apparie : +5.8
+  equipes avec au moins 1 absent cle (n=4301)            11.59    11.44        0.75        0.22   test apparie : +5.3
+  equipes sans absent cle (n=1063)                       11.03    10.92       -1.39        0.03   test apparie : +2.2
+
+Best pick : perte logarithmique sur le vrai meilleur de l'equipe (plus bas = mieux), et part de fois ou le favori gagne :
+                                               sans redistrib.     avec
+  toutes les equipes (n=579)                      1.594           1.600   favori : 42 % -> 42 %
+  equipes avec au moins 1 absent cle (n=471)      1.626           1.635   favori : 41 % -> 40 %
+
+Calibrage separe (regression du resultat reel sur les deux composantes ; 1,00 = le reglage actuel est juste) :
+  gains du soir (REDIS_GAMMA = 1.5) : x1.07 +/- 0.09
+  retrait de l'effet des absences passees (REDIS_EMB_FACTOR = 1.0) : x0.81 +/- 0.14
+  decalage general de la base (ni l'un ni l'autre) : -0.48 point
+
+Par tranche d'ajustement prevu (ajustement total = gains - retrait) : ce que la projection sans redistribution avait de travers :
+  tranche             n    prevu    reel
+  <= -2             451    -2.59   -2.36
+  -2 a -0,5        1609    -1.04   -1.14
+  -0,5 a +0,5      1384    -0.01   +0.24
+  +0,5 a +2        1307    +1.22   +1.65
+  >= +2             613    +3.39   +3.53
+
+Selon le nombre de joueurs cles absents dans l'equipe (ajustement prevu vs ce que la projection sans redistribution avait de travers) :
+  absents cles        n    prevu    reel
+  0                1063    -1.42   -1.39
+  1                1743    -0.50   -0.51
+  2                1259    +0.43   +0.57
+  3 et plus        1299    +2.04   +2.63
+
+Selon le role du joueur :
+  role                n    prevu    reel
+  titulaire        2368    +0.03   -0.09
+  rotation         2996    +0.24   +0.66
+
+Correlation de rang entre ajustement prevu et ecart reel, equipes touchees : +0.14 (0 = l'ajustement ne classe pas les beneficiaires ; plus c'est proche de +1, mieux il les classe).
+
+Test apparie : compare les deux projections joueur par joueur. Au-dessus de +2 : la redistribution fait nettement mieux ; en dessous de -2 : nettement moins bien ; entre les deux : difference non prouvee.
+Lecture : la redistribution ameliore nettement les projections. Garde-la activee.
+
+==========================================================================
+ROBUSTESSE DU MODELE COMPLET (toutes composantes, pas seulement la redistribution)
+==========================================================================
+
+1) Apport de chaque composante (5364 performances). On retire une composante de la projection finale (RMSE 11.34) :
+  projection sans...            RMSE   effet de la retirer  test apparie
+  domicile                     11.34                +0.000          +0.1
+  repos                        11.33                -0.003          -0.7
+  poste vs equipe              11.38                +0.041          +2.8
+  absences                     11.48                +0.145          +5.8
+  TOUT (base seule)            11.53                +0.190          +6.2
+  Test apparie > +2 : la composante aide nettement ; entre -2 et +2 : sans effet prouve ; < -2 : elle nuit.
+
+2) Sensibilite aux poids de la base (10 jours / 30 jours / saison), avec les memes ajustements par-dessus :
+  poids                   RMSE    vs poids actuels  test apparie
+  actuels 33/33/33       11.34              +0.000          -0.0
+  equilibres 33/33/33    11.34              +0.000          -0.0
+  saison dominante 15/25/60   11.27              -0.071          +3.5
+  saison seule 0/0/100   11.44              +0.098          -2.2
+  tres court terme 60/20/20   11.59              +0.254         -12.2
+  sans 10 jours 0/50/50   11.27              -0.065          +2.5
+  Test apparie > +2 : ces poids font NETTEMENT mieux que les actuels ; < -2 : nettement moins bien.
+
+4) DOMICILE ET REPOS : a partir de combien de matchs l'ecart observe merite-t-il d'etre applique ?
+   pente = part de l'ecart observe qui se retrouve reellement ce soir-la (1,00 = a appliquer en entier ; 0 = du bruit)
+  domicile / exterieur :  matchs dans le contexte -> pente mesuree
+          3-11 matchs   n=  752   pente -0.04 +/- 0.13   (ecart observe typique : 3.1 point)
+         12-19 matchs   n= 1755   pente -0.04 +/- 0.13   (ecart observe typique : 2.1 point)
+         20-29 matchs   n= 1958   pente +0.22 +/- 0.15   (ecart observe typique : 1.7 point)
+         30-44 matchs   n=  850   pente +0.09 +/- 0.29   (ecart observe typique : 1.4 point)
+  repos :  matchs dans le contexte -> pente mesuree
+          3-11 matchs   n= 1772   pente +0.04 +/- 0.07   (ecart observe typique : 3.8 point)
+         12-19 matchs   n= 1190   pente -0.21 +/- 0.15   (ecart observe typique : 2.1 point)
+         20-29 matchs   n= 1085   pente +0.33 +/- 0.24   (ecart observe typique : 1.4 point)
+         30-44 matchs   n= 1056   pente -0.34 +/- 0.29   (ecart observe typique : 1.2 point)
+
+   Regle de ponderation (meme formule pour domicile et repos), erreur de la projection complete :
+   regle                                   RMSE   vs regle en vigueur  test apparie
+   EN VIGUEUR : n/(n+100)                 11.34                +0.000          +0.0
+   n/(n+10)                               11.44                +0.107          -5.6
+   n/(n+20)                               11.39                +0.050          -4.1
+   n/(n+40)                               11.35                +0.016          -2.8
+   n/(n+80)                               11.34                +0.002          -1.4
+   n/(n+160)                              11.33                -0.003          +1.3
+   n/(n+320)                              11.33                -0.003          +0.9
+   n/(n+640)                              11.33                -0.003          +0.6
+   aucun ajustement                       11.33                -0.002          +0.4
+   -> regle la plus precise parmi celles testees : n/(n+320) (test apparie +0.9) : mais la difference avec la regle en vigueur n'est pas prouvee.
+
+5) LE GAIN PAR ABSENT DOIT-IL DEPENDRE DES MINUTES DU COEQUIPIER ?  (meme backtest, trois regles de repartition)
+   regle                                         RMSE   vs regle uniforme  test apparie
+   uniforme (+REDIS_GAMMA pour tous)           11.337             +0.0000          +0.0
+   par tranche de minutes (forme mesuree)      11.330             -0.0065          +1.2
+   proportionnel a la production du joueur     11.393             +0.0560          -3.4
+   Test apparie > +2 : cette regle fait nettement mieux que le gain uniforme ; < -2 : nettement moins bien.
+
+   Ecart reel de la projection SANS redistribution selon les minutes du joueur, equipes avec absent(s) cle(s) : ce que le gain doit corriger
+   minutes du joueur         n  ecart reel  ajustement fait
+   12-18 min               895       +1.29            +0.66
+   18-24 min              1133       +1.24            +0.60
+   24-30 min              1286       +0.44            +0.50
+   30-99 min               987       +0.12            +0.42
+
+6) « POSTE CONTRE EQUIPE » : quel poids donner a la saison precedente ?  (un match de la saison en cours pese 1)
+   5364 performances. Effet en vigueur : poids 0 par match de la saison precedente, lissage K=45.
+   regle                                                 RMSE  vs en vigueur  test apparie
+   EN VIGUEUR : x0, K=45                               11.337        +0.0000          +0.0
+   saison en cours SEULE (x0), K=15                    11.342        +0.0055          -1.5
+   saison en cours SEULE (x0), K=25                    11.339        +0.0025          -1.1
+   saison en cours SEULE (x0), K=40                    11.337        +0.0002          -0.3
+   saison en cours SEULE (x0), K=80                    11.337        -0.0004          +0.1
+   saison precedente x0.08, K=15                       11.342        +0.0055          -1.5
+   saison precedente x0.08, K=25                       11.339        +0.0025          -1.1
+   saison precedente x0.08, K=40                       11.337        +0.0002          -0.3
+   saison precedente x0.08, K=80                       11.337        -0.0004          +0.1
+   saison precedente x0.15, K=15                       11.342        +0.0055          -1.5
+   saison precedente x0.15, K=25                       11.339        +0.0025          -1.1
+   saison precedente x0.15, K=40                       11.337        +0.0002          -0.3
+   saison precedente x0.15, K=80                       11.337        -0.0004          +0.1
+   saison precedente x0.25, K=15                       11.342        +0.0055          -1.5
+   saison precedente x0.25, K=25                       11.339        +0.0025          -1.1
+   saison precedente x0.25, K=40                       11.337        +0.0002          -0.3
+   saison precedente x0.25, K=80                       11.337        -0.0004          +0.1
+   saison precedente x0.5, K=15                        11.342        +0.0055          -1.5
+   saison precedente x0.5, K=25                        11.339        +0.0025          -1.1
+   saison precedente x0.5, K=40                        11.337        +0.0002          -0.3
+   saison precedente x0.5, K=80                        11.337        -0.0004          +0.1
+   poids egal (x1), K=15                               11.342        +0.0055          -1.5
+   poids egal (x1), K=25                               11.339        +0.0025          -1.1
+   poids egal (x1), K=40                               11.337        +0.0002          -0.3
+   poids egal (x1), K=80                               11.337        -0.0004          +0.1
+   aucun ajustement poste contre equipe                11.378        +0.0410          -2.8
+   Test apparie > +2 : cette regle fait nettement mieux que celle en vigueur ; < -2 : nettement moins bien. Le dernier cas dit si cet ajustement aide du tout.
+
+7) CLASSEMENT « TOP 10 DU SOIR » : indice (projection - risque + plafond) contre projection seule, sur 37 soirees
+   Score REEL moyen du n°1, du top 3 et du top 10 de chaque soiree (candidats = joueurs ayant reellement joue). Reglages : risque 0.15, plafond 0.04 (borne 1.5).
+   classement par...                        n°1  vs ref.   test    top 3  vs ref.   top 10  vs ref.
+   projection seule (reference)           48.51    +0.00   +0.0    44.50    +0.00    38.08    +0.00
+   + risque seul                          48.51    +0.00   +0.0    44.32    -0.19    38.00    -0.08
+   + plafond seul                         48.51    +0.00   +0.0    44.35    -0.15    38.07    -0.01
+   indice complet (celui du TOP 10)       48.51    +0.00   +0.0    44.01    -0.50    37.96    -0.11
+   Regle fixee d'avance : le classement du TOP 10 « ne fait pas moins bien » si le n°1 perd moins de 1 point et si le test apparie reste au-dessus de -2. Resultat : +0.00 point, test +0.0 -> NON-INFERIORITE ACQUISE. Ecart-type d'une moyenne sur 37 soirees : ~2.7 point : une difference plus petite n'est pas mesurable.
+
+8) COTES ET PROJECTION : le score reel s'ecarte-t-il de la projection selon le spread et l'over/under ? (5364 performances, 37 soirees)
+  Ecart = score reel - projection du modele (qui tient deja compte de l'adversaire par poste). Role = minutes moyennes du joueur.
+
+  TITULAIRES (28 MIN ET +) : 1857 performances, 295 matchs
+    ecart de spread         n           ecart
+    0 a 3                 374     -1.20 ±0.68
+    3,5 a 6,5             635     +0.37 ±0.53
+    7 a 9,5               357     -0.82 ±0.66
+    10 a 13,5             275     +0.31 ±0.79
+    14 et +               216     -1.06 ±0.86
+    over/under              n           ecart
+    moins de 220          171     -0.50 ±1.00
+    220 a 229,5           795     -0.02 ±0.46
+    230 a 239,5           683     -1.09 ±0.50
+    240 et +              208     +0.96 ±0.90
+    serre et prolifique (spread <= 4, O/U >= 232)          203     -1.00 ±0.91
+    blowout et peu de points (spread >= 9, O/U <= 222)      76     -1.97 ±1.37
+      dont joueurs du favori                                50     -0.66 ±1.74
+      dont joueurs de l'outsider                            26      (trop peu)
+    pente ecart     : -0.028 ±0.062 par point de spread (test -0.5) ; -0.13 ±0.36 par tranche de 10 points d'over/under (test -0.3)
+
+  ROTATION (20 A 28 MIN) : 2016 performances, 297 matchs
+    ecart de spread         n           ecart
+    0 a 3                 346     -0.13 ±0.53
+    3,5 a 6,5             635     +0.52 ±0.46
+    7 a 9,5               383     +0.62 ±0.57
+    10 a 13,5             344     +1.18 ±0.62
+    14 et +               308     +0.41 ±0.61
+    over/under              n           ecart
+    moins de 220          218     -0.55 ±0.67
+    220 a 229,5           795     -0.00 ±0.38
+    230 a 239,5           749     +1.30 ±0.41
+    240 et +              254     +0.82 ±0.77
+    serre et prolifique (spread <= 4, O/U >= 232)          203     +1.56 ±0.79
+    blowout et peu de points (spread >= 9, O/U <= 222)     106     +0.01 ±0.97
+      dont joueurs du favori                                47     +1.62 ±1.23
+      dont joueurs de l'outsider                            59     -1.27 ±1.42
+    pente ecart     : +0.051 ±0.043 par point de spread (test +1.2) ; +0.73 ±0.28 par tranche de 10 points d'over/under (test +2.6)
+
+  BANC (MOINS DE 20 MIN) : 1491 performances, 296 matchs
+    ecart de spread         n           ecart
+    0 a 3                 278     +0.24 ±0.56
+    3,5 a 6,5             466     -0.25 ±0.41
+    7 a 9,5               308     +0.65 ±0.54
+    10 a 13,5             215     +0.86 ±0.58
+    14 et +               224     +0.93 ±0.65
+    over/under              n           ecart
+    moins de 220          175     +0.69 ±0.70
+    220 a 229,5           669     +0.49 ±0.35
+    230 a 239,5           499     +0.39 ±0.41
+    240 et +              148     -0.64 ±0.83
+    serre et prolifique (spread <= 4, O/U >= 232)          148     -0.25 ±0.74
+    blowout et peu de points (spread >= 9, O/U <= 222)      85     +1.50 ±0.99
+      dont joueurs du favori                                46     +0.28 ±1.13
+      dont joueurs de l'outsider                            39     +2.93 ±1.68
+    pente ecart     : +0.061 ±0.048 par point de spread (test +1.3) ; -0.37 ±0.32 par tranche de 10 points d'over/under (test -1.1)
+
+  TEST HORS ECHANTILLON (pentes apprises sur une soiree sur deux, appliquees a l'autre) : RMSE 11.337 sans les cotes, 11.354 avec (+0.017), test par soiree -2.7.
+  Verdict : pas d'amelioration demontree : on ne les ajoute pas au modele (on peut toujours les afficher).
+
+3) SIMULATION DE LA STRATEGIE : chaque soir, on joue le n°1 de chaque classement (37 soirees, joueurs ayant joue ce soir-la) :
+  classement                         n°1   top 3   top 5   n°1 vs modele   test
+  Projection du modele              48.5    44.5    41.2                       
+  Modele sans redistribution        47.6    43.8    41.3           -0.95   -0.6
+  Melange brut 10/30/saison         46.6    44.5    40.8           -1.92   -1.1
+  Moyenne 10 jours                  43.7    41.5    39.2           -4.81   -2.2
+  Moyenne 30 jours                  47.3    43.4    39.8           -1.24   -1.2
+  Moyenne saison                    50.5    43.8    41.1           +1.95   +0.9
+  Au hasard parmi les joueurs       19.0
+  Meilleur possible (a posteriori)    66.4
+
+  Biais du n°1 du modele : projection moyenne 51.1, score reel 48.5 (ecart -2.6 : plus il est negatif, plus le classement surestime son favori).
+  Lecture : un ecart n°1 vs modele de +1,0 avec un test sous 2 n'est pas distinguable du hasard sur 37 soirees ; l'erreur-type d'un score de n°1 est d'environ 2.7 point.

@@ -1,0 +1,526 @@
+joueur,equipe,poste_outil,source_poste,matchs,min_moy,titularisations,G,F,C,poste_titulaire,part_pct,desaccord
+Matisse Thybulle,LAL,G,NBA,17,24.9,17,1,16,0,F,94,oui
+Ausar Thompson,DET,G,NBA,14,28.7,14,0,14,0,F,100,oui
+Kyshawn George,WAS,G,correction,17,33.7,17,3,14,0,F,82,oui
+Stephon Castle,SAS,G,NBA,17,29.6,17,3,14,0,F,82,oui
+AJ Dybantsa,WAS,F,NBA,13,34.0,13,13,0,0,G,100,oui
+Brandon Miller,CHA,F,NBA,13,30.7,13,13,0,0,G,100,oui
+Josh Hart,NYK,G,NBA,13,30.2,13,0,13,0,F,100,oui
+Mikal Bridges,NYK,F,correction,16,26.1,16,12,4,0,G,75,oui
+Jordan Walsh,BOS,F,correction,16,15.2,10,10,0,0,G,100,oui
+Cooper Flagg,DAL,F,NBA,15,33.6,15,9,6,0,G,60,oui
+Herbert Jones,NOP,F,NBA,18,24.9,12,9,3,0,G,75,oui
+Caleb Martin,DAL,G,correction,12,21.2,9,0,9,0,F,100,oui
+Duncan Robinson,DET,F,NBA,12,30.5,12,8,4,0,G,67,oui
+Ajay Mitchell,OKC,G,NBA,14,28.0,11,3,8,0,F,73,oui
+Josh Green,UTA,G,NBA,15,20.0,8,0,8,0,F,100,oui
+Karlo Matković,NOP,F,NBA,17,17.2,8,0,0,8,C,100,oui
+Anthony Black,ORL,G,NBA,12,32.9,11,4,7,0,F,64,oui
+Sidy Cissoko,POR,G,NBA,16,24.6,7,0,7,0,F,100,oui
+Aday Mara,OKC,C,NBA,16,22.4,6,0,6,0,F,100,oui
+Kelly Oubre Jr.,IND,F,NBA,14,24.2,10,5,5,0,G,50,oui
+Danny Wolf,BKN,C,correction,10,23.0,5,5,0,0,G,100,oui
+Tyrese Proctor,CLE,G,NBA,16,20.4,5,1,4,0,F,80,oui
+Chet Holmgren,OKC,C,NBA,3,29.9,3,0,3,0,F,100,oui
+Pelle Larsson,MIA,G,NBA,12,28.3,3,0,3,0,F,100,oui
+Kevin Huerter,DET,G,NBA,15,26.8,3,0,3,0,F,100,oui
+Meleek Thomas,CLE,G,NBA,14,23.6,3,1,2,0,F,67,oui
+Myron Gardner,MIA,F,NBA,9,10.0,3,2,1,0,G,67,oui
+Naji Marshall,DAL,F,NBA,13,24.2,2,2,0,0,G,100,oui
+Max Strus,LAC,F,correction,9,24.1,2,2,0,0,G,100,oui
+Jayson Kent,POR,F,NBA,7,12.6,2,2,0,0,G,100,oui
+Jericho Sims,MIL,C,NBA,11,10.1,2,0,2,0,F,100,oui
+Sam Merrill,CLE,G,NBA,11,23.3,1,0,1,0,F,100,oui
+Derik Queen,NOP,C,NBA,18,22.2,1,0,1,0,F,100,oui
+Sam Hauser,BOS,F,NBA,16,21.0,2,1,1,0,G,50,oui
+Alex Caruso,OKC,G,NBA,12,19.3,1,0,1,0,F,100,oui
+Josh Okogie,UTA,F,correction,16,19.1,2,1,1,0,G,50,oui
+Jabari Walker,PHI,F,NBA,13,13.9,1,0,0,1,C,100,oui
+Luka Garza,BOS,C,NBA,16,12.6,2,0,1,1,F,50,oui
+Alex Morales,ORL,G,NBA,8,12.5,1,0,1,0,F,100,oui
+Jahmai Mashack,MEM,G,NBA,8,9.0,1,0,1,0,F,100,oui
+Kon Knueppel,CHA,G,NBA,1,5.8,1,0,1,0,F,100,oui
+Darius Acuff Jr.,SAC,G,NBA,16,36.9,16,16,0,0,G,100,
+Nikola Jokić,DEN,C,NBA,14,36.8,14,0,0,14,C,100,
+Franz Wagner,ORL,F,NBA,15,36.7,15,0,15,0,F,100,
+Jamal Murray,DEN,G,NBA,14,36.5,14,14,0,0,G,100,
+Luka Dončić,LAL,G,correction,15,36.4,15,15,0,0,G,100,
+Tyrese Maxey,PHI,G,NBA,16,36.0,16,16,0,0,G,100,
+Davion Mitchell,MIA,G,NBA,15,35.6,15,15,0,0,G,100,
+Austin Reaves,LAL,G,NBA,12,35.3,12,12,0,0,G,100,
+Trae Young,WAS,G,NBA,17,35.1,17,17,0,0,G,100,
+Desmond Bane,ORL,G,NBA,14,34.9,14,13,1,0,G,93,
+Cade Cunningham,DET,G,NBA,14,34.9,14,14,0,0,G,100,
+Jaylen Brown,PHI,F,correction,14,34.7,14,0,14,0,F,100,
+Jalen Brunson,NYK,G,NBA,16,34.5,16,16,0,0,G,100,
+Jalen Johnson,ATL,F,NBA,13,34.5,13,0,13,0,F,100,
+VJ Edgecombe,PHI,G,NBA,16,34.3,16,15,1,0,G,94,
+RJ Barrett,TOR,F,NBA,14,34.1,14,6,8,0,F,57,
+Jayson Tatum,BOS,F,NBA,14,34.1,14,0,14,0,F,100,
+OG Anunoby,NYK,F,NBA,15,34.0,15,0,15,0,F,100,
+Scottie Barnes,TOR,F,NBA,11,34.0,11,0,11,0,F,100,
+Devin Booker,PHX,G,NBA,15,34.0,15,15,0,0,G,100,
+Anthony Davis,WAS,F,NBA,15,33.9,15,0,15,0,F,100,
+Jaden McDaniels,MIN,F,NBA,17,33.9,17,0,17,0,F,100,
+Paolo Banchero,ORL,F,NBA,2,33.8,2,0,2,0,F,100,
+Anthony Edwards,MIN,G,NBA,4,33.7,4,4,0,0,G,100,
+Christian Braun,DEN,G,NBA,14,33.6,14,14,0,0,G,100,
+James Harden,CLE,G,NBA,16,33.6,16,16,0,0,G,100,
+Kevin Durant,HOU,F,NBA,17,33.5,17,2,15,0,F,88,
+Keyonte George,UTA,G,NBA,16,33.5,16,16,0,0,G,100,
+De'Andre Hunter,SAC,F,NBA,14,33.5,14,0,14,0,F,100,
+Domantas Sabonis,SAC,C,correction,15,33.5,15,0,1,14,C,93,
+Shai Gilgeous-Alexander,OKC,G,NBA,16,33.4,16,16,0,0,G,100,
+Jabari Smith Jr.,HOU,F,NBA,17,33.3,17,0,16,1,F,94,
+Zach LaVine,SAC,G,NBA,15,33.2,15,15,0,0,G,100,
+Donovan Mitchell,CLE,G,NBA,16,33.1,16,16,0,0,G,100,
+Julius Randle,BKN,F,NBA,15,33.1,15,0,15,0,F,100,
+Darius Garland,LAC,G,NBA,15,33.0,15,15,0,0,G,100,
+Tyrese Haliburton,IND,G,NBA,4,33.0,4,4,0,0,G,100,
+Alperen Sengun,HOU,C,NBA,15,33.0,15,0,1,14,C,93,
+Michael Porter Jr.,BKN,F,NBA,14,32.8,14,0,14,0,F,100,
+Amen Thompson,HOU,G,NBA,16,32.8,16,16,0,0,G,100,
+Karl-Anthony Towns,NYK,C,NBA,15,32.8,15,0,0,15,C,100,
+Deni Avdija,POR,F,NBA,14,32.7,14,5,9,0,F,64,
+LeBron James,PHI,F,NBA,13,32.7,13,0,12,1,F,92,
+Andrew Nembhard,IND,G,NBA,12,32.7,12,12,0,0,G,100,
+Wendell Carter Jr.,ORL,C,NBA,15,32.5,15,0,0,15,C,100,
+Trey Murphy III,NOP,F,NBA,10,32.4,9,0,9,0,F,100,
+Bam Adebayo,MIA,C,NBA,15,32.3,15,0,0,15,C,100,
+Zion Williamson,NOP,F,NBA,16,32.3,16,0,16,0,F,100,
+Giannis Antetokounmpo,MIA,F,NBA,15,32.1,15,0,15,0,F,100,
+Joel Embiid,PHI,C,NBA,14,32.1,14,0,0,14,C,100,
+Pascal Siakam,IND,F,NBA,15,32.1,15,0,15,0,F,100,
+Nickeil Alexander-Walker,ATL,G,NBA,16,32.0,16,16,0,0,G,100,
+Evan Mobley,CLE,F,correction,12,32.0,12,0,10,2,F,83,
+Immanuel Quickley,TOR,G,NBA,14,32.0,14,14,0,0,G,100,
+Brandin Podziemski,GSW,G,NBA,14,31.9,14,14,0,0,G,100,
+Dylan Harper,SAS,G,NBA,15,31.8,15,15,0,0,G,100,
+Ayo Dosunmu,MIN,G,NBA,17,31.7,13,13,0,0,G,100,
+Yaxel Lendeborg,GSW,F,NBA,16,31.7,16,0,16,0,F,100,
+Jalen Williams,OKC,F,correction,3,31.6,3,0,3,0,F,100,
+Dejounte Murray,NOP,G,NBA,9,31.4,9,9,0,0,G,100,
+Ja'Kobe Walter,TOR,G,NBA,16,31.4,14,10,4,0,G,71,
+Dyson Daniels,ATL,F,correction,16,31.2,16,0,16,0,F,100,
+Jonathan Kuminga,MIN,F,NBA,16,31.2,16,0,16,0,F,100,
+Naz Reid,CHA,F,correction,15,31.1,15,0,15,0,F,100,
+Kyrie Irving,DAL,G,NBA,13,31.0,13,13,0,0,G,100,
+Onyeka Okongwu,ATL,C,correction,16,31.0,16,0,0,16,C,100,
+Cameron Boozer,MEM,F,NBA,16,30.9,16,0,16,0,F,100,
+Walker Kessler,LAL,C,NBA,16,30.9,16,0,0,16,C,100,
+Lauri Markkanen,UTA,F,NBA,8,30.9,8,0,8,0,F,100,
+P.J. Washington,DAL,F,NBA,15,30.8,15,0,15,0,F,100,
+Caleb Wilson,CHI,F,NBA,10,30.8,10,0,10,0,F,100,
+Tyler Herro,MIL,G,NBA,16,30.7,16,16,0,0,G,100,
+Darryn Peterson,UTA,G,NBA,17,30.6,17,17,0,0,G,100,
+Jeremiah Fears,NOP,G,NBA,18,30.3,18,18,0,0,G,100,
+Victor Wembanyama,SAS,C,correction,17,30.3,17,0,0,17,C,100,
+Ty Jerome,MEM,G,NBA,12,30.2,12,12,0,0,G,100,
+Keegan Murray,SAC,F,NBA,9,30.2,7,0,7,0,F,100,
+Ace Bailey,UTA,F,NBA,17,30.1,16,0,16,0,F,100,
+Saddiq Bey,NOP,F,NBA,18,30.1,7,0,7,0,F,100,
+Paul George,BOS,F,NBA,14,30.1,14,0,14,0,F,100,
+Daniss Jenkins,DET,G,NBA,15,30.1,7,7,0,0,G,100,
+Devin Vassell,SAS,F,correction,15,30.0,15,0,15,0,F,100,
+Toumani Camara,POR,F,NBA,16,29.9,16,0,16,0,F,100,
+Dennis Schröder,CHA,G,NBA,9,29.9,7,7,0,0,G,100,
+Fred VanVleet,HOU,G,NBA,14,29.9,14,14,0,0,G,100,
+Derrick White,BOS,G,NBA,15,29.9,15,15,0,0,G,100,
+Tristan da Silva,ORL,F,NBA,13,29.8,2,0,2,0,F,100,
+Damian Lillard,POR,G,NBA,16,29.7,16,16,0,0,G,100,
+Moussa Diabaté,CHA,C,correction,13,29.6,13,0,0,13,C,100,
+Norman Powell,CHI,G,NBA,13,29.5,13,13,0,0,G,100,
+Jalen Suggs,ORL,G,NBA,7,29.5,6,6,0,0,G,100,
+Rudy Gobert,MIN,C,NBA,16,29.4,16,0,0,16,C,100,
+Aaron Gordon,DEN,F,NBA,14,29.3,14,0,14,0,F,100,
+Quentin Grimes,LAL,G,NBA,15,29.1,6,6,0,0,G,100,
+Rui Hachimura,LAC,F,NBA,13,29.1,13,0,13,0,F,100,
+De'Aaron Fox,SAS,G,NBA,16,29.0,16,16,0,0,G,100,
+Miles Bridges,PHX,F,NBA,15,28.9,15,0,15,0,F,100,
+Dillon Brooks,PHX,F,correction,15,28.9,15,0,15,0,F,100,
+Cedric Coward,MEM,G,NBA,16,28.8,16,16,0,0,G,100,
+Derrick Jones Jr.,LAC,F,NBA,14,28.4,14,0,14,0,F,100,
+LaMelo Ball,MIN,G,NBA,17,28.3,17,17,0,0,G,100,
+Cameron Johnson,DEN,F,NBA,11,28.2,11,0,11,0,F,100,
+Peyton Watson,CLE,F,correction,13,27.8,13,0,13,0,F,100,
+Josh Giddey,CHI,G,NBA,15,27.7,15,15,0,0,G,100,
+Payton Pritchard,BOS,G,NBA,16,27.7,1,1,0,0,G,100,
+Kyle Kuzma,MIL,F,NBA,16,27.5,16,0,16,0,F,100,
+Sion James,CHA,F,correction,15,27.3,12,0,12,0,F,100,
+Jared McCain,OKC,G,NBA,16,27.3,10,10,0,0,G,100,
+Matas Buzelis,CHI,F,NBA,15,27.2,15,0,15,0,F,100,
+Grayson Allen,CHA,G,NBA,13,27.1,3,2,1,0,G,67,
+Jaime Jaquez Jr.,MIL,F,correction,17,27.1,12,0,12,0,F,100,
+Aaron Nesmith,IND,F,correction,14,27.0,13,4,9,0,F,69,
+Jarrett Allen,CLE,C,NBA,14,26.9,14,0,0,14,C,100,
+Jalen Green,PHX,G,NBA,15,26.8,15,15,0,0,G,100,
+Jaylen Wells,MEM,F,NBA,17,26.7,17,1,16,0,F,94,
+Alex Sarr,WAS,C,NBA,16,26.6,16,0,1,15,C,94,
+Landry Shamet,NYK,G,NBA,16,26.6,4,4,0,0,G,100,
+Myles Turner,MIL,C,NBA,15,26.6,15,0,0,15,C,100,
+Dean Wade,PHI,F,NBA,13,26.6,6,0,6,0,F,100,
+Andrew Wiggins,MIA,F,NBA,15,26.5,9,0,9,0,F,100,
+CJ McCollum,ATL,G,NBA,14,26.4,9,9,0,0,G,100,
+Stephen Curry,GSW,G,NBA,10,26.3,10,10,0,0,G,100,
+Julian Champagnie,SAS,F,NBA,17,26.2,5,0,5,0,F,100,
+Paul Reed,DET,C,correction,15,26.2,7,0,0,7,C,100,
+Aaron Wiggins,ATL,G,NBA,16,26.2,2,2,0,0,G,100,
+Jaren Jackson Jr.,UTA,C,correction,4,26.1,4,0,1,3,C,75,
+Donovan Clingan,POR,C,NBA,16,26.0,16,0,0,16,C,100,
+John Collins,DET,F,NBA,15,25.9,15,0,9,6,F,60,
+Kris Dunn,LAC,G,NBA,15,25.9,13,13,0,0,G,100,
+Ja Morant,POR,G,NBA,4,25.9,4,4,0,0,G,100,
+Kawhi Leonard,TOR,F,NBA,2,25.8,2,0,2,0,F,100,
+Draymond Green,GSW,C,correction,13,25.5,13,0,4,9,C,69,
+Isaiah Hartenstein,OKC,C,NBA,16,25.2,16,0,0,16,C,100,
+Jake LaRavia,LAL,F,NBA,16,25.2,11,0,11,0,F,100,
+Bilal Coulibaly,WAS,F,correction,16,24.9,5,1,4,0,F,80,
+Tari Eason,HOU,F,NBA,17,24.9,2,0,2,0,F,100,
+Jaxson Hayes,UTA,C,NBA,14,24.6,11,0,0,11,C,100,
+Brook Lopez,LAC,C,NBA,15,24.6,9,0,0,9,C,100,
+Jalen Smith,CHI,C,correction,13,24.6,13,0,0,13,C,100,
+Precious Achiuwa,SAC,F,NBA,13,24.5,9,0,9,0,F,100,
+Luguentz Dort,ATL,F,correction,16,24.3,3,0,3,0,F,100,
+Klay Thompson,MIA,G,NBA,14,24.2,14,12,2,0,G,86,
+Egor Dëmin,BKN,G,NBA,9,24.0,8,8,0,0,G,100,
+Jakob Poeltl,TOR,C,NBA,14,23.9,11,0,0,11,C,100,
+Ryan Rollins,MIL,G,NBA,15,23.9,8,8,0,0,G,100,
+Kentavious Caldwell-Pope,PHI,G,NBA,17,23.8,3,2,1,0,G,67,
+Day'Ron Sharpe,BKN,C,NBA,15,23.8,15,0,0,15,C,100,
+Jaylon Tyson,CLE,F,correction,8,23.8,2,0,2,0,F,100,
+Zaccharie Risacher,DAL,F,NBA,16,23.7,3,1,2,0,F,67,
+Ivica Zubac,IND,C,NBA,11,23.7,11,0,0,11,C,100,
+Ziaire Williams,LAL,F,NBA,14,23.6,7,0,7,0,F,100,
+Collin Murray-Boyles,TOR,F,NBA,14,23.5,8,0,4,4,F,50,
+Isaac Okoro,CHI,F,NBA,15,23.3,7,2,5,0,F,71,
+Jamal Shead,TOR,G,NBA,16,23.3,2,2,0,0,G,100,
+Oso Ighodaro,PHX,C,correction,13,23.0,9,0,0,9,C,100,
+Cam Spencer,MEM,G,NBA,17,23.0,5,5,0,0,G,100,
+Scoot Henderson,POR,G,NBA,16,22.9,5,5,0,0,G,100,
+Neemias Queta,BOS,C,NBA,15,22.9,10,0,0,10,C,100,
+Brayden Burries,MIL,G,NBA,17,22.8,10,10,0,0,G,100,
+Yves Missi,NOP,C,NBA,7,22.8,7,0,0,7,C,100,
+Anfernee Simons,PHI,G,NBA,17,22.8,1,1,0,0,G,100,
+Nolan Traore,BKN,G,NBA,14,22.3,10,10,0,0,G,100,
+De'Anthony Melton,GSW,G,NBA,16,22.0,4,3,1,0,G,75,
+Grant Williams,CHA,F,NBA,3,22.0,1,0,1,0,F,100,
+Quenton Jackson,IND,G,NBA,16,21.9,3,3,0,0,G,100,
+Kobe Sanders,LAC,F,correction,15,21.9,2,0,2,0,F,100,
+Daniel Gafford,DAL,C,correction,16,21.8,16,0,0,16,C,100,
+Jase Richardson,ORL,G,NBA,11,21.8,7,7,0,0,G,100,
+Kingston Flemings,ATL,G,NBA,12,21.5,5,5,0,0,G,100,
+Marcus Smart,HOU,G,NBA,11,21.2,1,1,0,0,G,100,
+Noah Clowney,BKN,F,NBA,15,21.0,1,0,1,0,F,100,
+Zach Edey,MEM,C,NBA,13,20.9,13,0,0,13,C,100,
+Kenrich Williams,OKC,F,correction,16,20.8,10,0,10,0,F,100,
+Mo Bamba,UTA,C,NBA,13,20.6,3,0,0,3,C,100,
+Nic Claxton,CHI,C,NBA,6,20.4,1,0,0,1,C,100,
+Reed Sheppard,HOU,G,NBA,14,20.2,1,1,0,0,G,100,
+Coby White,CHA,G,NBA,8,20.2,8,8,0,0,G,100,
+Will Richard,GSW,G,NBA,15,19.9,4,2,2,0,G,50,
+Mario Hezonja,CLE,F,NBA,17,19.6,2,0,2,0,F,100,
+Jarace Walker,IND,F,NBA,15,19.5,2,0,2,0,F,100,
+Keon Ellis,BKN,G,NBA,14,19.4,3,3,0,0,G,100,
+Baylor Scheierman,BOS,G,NBA,16,19.3,2,1,1,0,G,50,
+Jalen Duren,DET,C,NBA,2,19.1,2,0,0,2,C,100,
+Javonte Green,DET,G,NBA,15,18.9,1,1,0,0,G,100,
+Georges Niang,GSW,F,NBA,16,18.9,2,0,2,0,F,100,
+Gui Santos,GSW,F,NBA,13,18.9,7,0,7,0,F,100,
+Jamison Battle,TOR,F,NBA,16,18.8,1,0,1,0,F,100,
+Kel'el Ware,MIL,C,NBA,17,18.8,2,0,0,2,C,100,
+Nate Ament,MIL,F,NBA,15,18.5,2,0,2,0,F,100,
+Khaman Maluach,PHX,C,NBA,15,18.5,6,0,0,6,C,100,
+Trevon Brazile,DEN,F,NBA,14,18.3,1,0,1,0,F,100,
+Isaiah Stewart,MEM,C,correction,12,18.3,3,0,0,3,C,100,
+Ryan Kalkbrenner,CHA,C,NBA,15,18.2,2,0,0,2,C,100,
+Max Christie,DAL,G,NBA,13,18.1,7,7,0,0,G,100,
+Leaky Black,SAC,F,NBA,12,17.8,1,0,1,0,F,100,
+Isaiah Jackson,LAC,C,correction,14,17.7,6,0,0,6,C,100,
+Mitchell Robinson,BOS,C,NBA,14,17.5,5,0,0,5,C,100,
+Jaylin Williams,OKC,F,NBA,9,17.1,1,0,1,0,F,100,
+Al Horford,GSW,C,NBA,13,16.9,2,0,0,2,C,100,
+Joan Beringer,MIN,C,correction,17,16.8,1,0,0,1,C,100,
+Jamal Cain,ORL,F,NBA,13,16.8,2,0,2,0,F,100,
+Cason Wallace,OKC,G,NBA,3,16.3,3,3,0,0,G,100,
+Chaney Johnson,BKN,G,NBA,14,16.2,4,4,0,0,G,100,
+Malik Monk,SAC,G,NBA,15,16.2,1,1,0,0,G,100,
+Brandon Williams,GSW,G,NBA,10,16.1,1,1,0,0,G,100,
+Allen Graves,TOR,F,NBA,16,16.0,1,0,1,0,F,100,
+Pete Nance,MIL,F,NBA,2,15.9,1,0,1,0,F,100,
+Gradey Dick,LAC,F,correction,15,15.7,1,0,1,0,F,100,
+Jay Huff,IND,C,NBA,14,15.5,5,0,0,5,C,100,
+Tim Hardaway Jr.,MIA,G,NBA,11,15.2,1,1,0,0,G,100,
+Dylan Cardwell,SAC,C,NBA,9,15.0,2,0,0,2,C,100,
+GG Jackson,MEM,F,NBA,12,15.0,1,0,1,0,F,100,
+Charles Bassey,GSW,C,correction,14,14.9,3,0,0,3,C,100,
+Thomas Bryant,CLE,C,NBA,11,14.9,1,0,0,1,C,100,
+Taylor Hendricks,MEM,C,correction,12,14.8,1,0,0,1,C,100,
+DeAndre Jordan,NOP,C,NBA,5,14.3,3,0,0,3,C,100,
+Adem Bona,PHI,C,correction,9,14.2,1,0,0,1,C,100,
+Clint Capela,HOU,C,NBA,6,14.2,1,0,0,1,C,100,
+Jalen Slawson,IND,F,NBA,14,14.1,1,0,1,0,F,100,
+Andre Drummond,NYK,C,NBA,16,13.7,1,0,0,1,C,100,
+Braden Smith,IND,G,NBA,10,13.5,4,4,0,0,G,100,
+Deandre Ayton,WAS,C,NBA,17,13.1,2,0,0,2,C,100,
+Hugo González,BOS,G,NBA,16,13.1,4,3,1,0,G,75,
+Bryce Hopkins,DEN,F,NBA,8,12.9,2,0,2,0,F,100,
+Steven Adams,HOU,C,NBA,4,12.3,1,0,0,1,C,100,
+Ousmane Dieng,MIL,F,NBA,10,12.2,1,0,1,0,F,100,
+LJ Cryer,GSW,G,NBA,13,11.3,2,2,0,0,G,100,
+Zach Collins,CHI,C,correction,10,10.9,1,0,0,1,C,100,
+Mike Conley,BOS,G,NBA,5,10.0,1,1,0,0,G,100,
+Graham Ike,GSW,C,correction,13,9.5,2,0,0,2,C,100,
+Trayce Jackson-Davis,TOR,C,correction,11,9.1,1,0,0,1,C,100,
+Kyle Anderson,TOR,F,NBA,10,7.2,1,0,1,0,F,100,
+Kevon Looney,LAL,C,correction,7,7.2,1,0,0,1,C,100,
+Cody Williams,MIN,F,NBA,9,5.0,1,0,1,0,F,100,
+Jrue Holiday,POR,G,NBA,16,27.0,0,0,0,0,,,pas d'info
+Collin Gillespie,PHX,G,NBA,15,24.4,0,0,0,0,,,pas d'info
+Keldon Johnson,SAS,F,NBA,17,24.0,0,0,0,0,,,pas d'info
+Sandro Mamukelashvili,LAL,F,NBA,17,23.1,0,0,0,0,,,pas d'info
+Terrence Shannon Jr,MIN,G,NBA,14,23.0,0,0,0,0,,,pas d'info
+Mikel Brown Jr.,BKN,G,NBA,11,22.9,0,0,0,0,,,pas d'info
+DeMar DeRozan,DEN,F,correction,13,22.8,0,0,0,0,,,pas d'info
+Jerami Grant,MEM,F,NBA,15,22.3,0,0,0,0,,,pas d'info
+Jordan Poole,NOP,G,NBA,12,22.3,0,0,0,0,,,pas d'info
+Javon Small,MEM,G,NBA,9,22.1,0,0,0,0,,,pas d'info
+Keaton Wagler,LAC,G,NBA,15,22.1,0,0,0,0,,,pas d'info
+Patrick Williams,CHI,F,NBA,8,21.5,0,0,0,0,,,pas d'info
+Tre Johnson,WAS,G,NBA,15,21.1,0,0,0,0,,,pas d'info
+Jordan Goodwin,PHX,F,correction,11,20.7,0,0,0,0,,,pas d'info
+Royce O'Neale,CHA,F,NBA,15,20.4,0,0,0,0,,,pas d'info
+Obi Toppin,IND,F,NBA,13,20.4,0,0,0,0,,,pas d'info
+Bobby Portis Jr.,MIA,F,NBA,15,19.8,0,0,0,0,,,pas d'info
+Tre Jones,CHI,G,NBA,15,19.5,0,0,0,0,,,pas d'info
+Collin Sexton,LAL,G,NBA,16,18.8,0,0,0,0,,,pas d'info
+Svi Mykhailiuk,UTA,G,NBA,17,18.6,0,0,0,0,,,pas d'info
+Kasparas Jakučionis,MIL,G,NBA,16,18.5,0,0,0,0,,,pas d'info
+Trey Lyles,MIN,F,NBA,17,18.5,0,0,0,0,,,pas d'info
+Bennett Stirtz,OKC,G,NBA,16,18.4,0,0,0,0,,,pas d'info
+Justin Champagnie,WAS,G,NBA,4,18.3,0,0,0,0,,,pas d'info
+Walter Clayton Jr.,DAL,G,NBA,15,18.2,0,0,0,0,,,pas d'info
+Brice Sensabaugh,UTA,F,NBA,17,18.2,0,0,0,0,,,pas d'info
+Moritz Wagner,BKN,C,correction,15,18.1,0,0,0,0,,,pas d'info
+Spencer Jones,DEN,F,NBA,7,17.8,0,0,0,0,,,pas d'info
+Trendon Watford,NOP,G,NBA,6,17.7,0,0,0,0,,,pas d'info
+Ryan Conwell,MIA,G,NBA,13,17.4,0,0,0,0,,,pas d'info
+Luke Kennard,PHX,G,NBA,14,17.3,0,0,0,0,,,pas d'info
+Miles McBride,NYK,G,NBA,16,17.2,0,0,0,0,,,pas d'info
+Morez Johnson Jr.,DAL,C,correction,15,17.0,0,0,0,0,,,pas d'info
+Bub Carrington,WAS,G,NBA,16,16.8,0,0,0,0,,,pas d'info
+Emanuel Sharp,SAC,G,NBA,16,16.7,0,0,0,0,,,pas d'info
+Robert Williams III,POR,C,NBA,13,16.4,0,0,0,0,,,pas d'info
+Buddy Hield,CHI,G,NBA,13,16.3,0,0,0,0,,,pas d'info
+Ryan Dunn,PHX,F,NBA,15,16.2,0,0,0,0,,,pas d'info
+AJ Green,MIL,G,NBA,16,16.1,0,0,0,0,,,pas d'info
+Khris Middleton,WAS,F,NBA,9,16.0,0,0,0,0,,,pas d'info
+Scotty Pippen Jr.,MEM,G,NBA,5,16.0,0,0,0,0,,,pas d'info
+Ronald Holland II,DET,F,NBA,12,15.9,0,0,0,0,,,pas d'info
+Micah Peavy,OKC,G,NBA,10,15.7,0,0,0,0,,,pas d'info
+Isaiah Collier,UTA,G,NBA,14,15.6,0,0,0,0,,,pas d'info
+Jock Landale,ATL,C,NBA,9,15.5,0,0,0,0,,,pas d'info
+Bennedict Mathurin,NOP,G,NBA,12,15.3,0,0,0,0,,,pas d'info
+Isaiah Joe,DET,G,NBA,5,15.1,0,0,0,0,,,pas d'info
+Josh Dix,OKC,G,NBA,8,15.0,0,0,0,0,,,pas d'info
+Marcus Sasser,DAL,G,NBA,12,15.0,0,0,0,0,,,pas d'info
+Harrison Barnes,SAS,F,NBA,15,14.6,0,0,0,0,,,pas d'info
+Luke Kornet,SAS,C,NBA,17,14.6,0,0,0,0,,,pas d'info
+Jevon Carter,ORL,G,NBA,11,14.3,0,0,0,0,,,pas d'info
+Jonathan Mogbo,SAC,F,NBA,5,14.3,0,0,0,0,,,pas d'info
+Jaron Pierre Jr.,NOP,G,NBA,7,14.2,0,0,0,0,,,pas d'info
+Bones Hyland,MIN,G,NBA,17,14.1,0,0,0,0,,,pas d'info
+Leonard Miller,CHI,F,NBA,12,14.0,0,0,0,0,,,pas d'info
+Christian Anderson,CHA,G,NBA,14,13.9,0,0,0,0,,,pas d'info
+Terance Mann,BKN,G,NBA,8,13.8,0,0,0,0,,,pas d'info
+T.J. McConnell,IND,G,NBA,7,13.8,0,0,0,0,,,pas d'info
+Gary Payton II,GSW,G,NBA,14,13.8,0,0,0,0,,,pas d'info
+Jaylen Clark,MIN,G,NBA,12,13.6,0,0,0,0,,,pas d'info
+Yanic Konan Niederhäuser,LAC,C,NBA,2,13.6,0,0,0,0,,,pas d'info
+Tidjane Salaün,CHA,F,NBA,14,13.6,0,0,0,0,,,pas d'info
+Larry Nance Jr.,IND,F,NBA,15,13.5,0,0,0,0,,,pas d'info
+Tyler Kolek,NYK,G,NBA,14,13.4,0,0,0,0,,,pas d'info
+Chris Youngblood,POR,G,NBA,6,13.4,0,0,0,0,,,pas d'info
+Noa Essengue,CHI,F,NBA,14,13.1,0,0,0,0,,,pas d'info
+Goga Bitadze,ORL,C,NBA,13,13.0,0,0,0,0,,,pas d'info
+Norchad Omier,CLE,F,NBA,6,12.9,0,0,0,0,,,pas d'info
+Hannes Steinbach,CHA,F,NBA,5,12.7,0,0,0,0,,,pas d'info
+Santi Aldama,DAL,F,NBA,7,12.6,0,0,0,0,,,pas d'info
+Alijah Martin,TOR,G,NBA,15,12.5,0,0,0,0,,,pas d'info
+Bogdan Bogdanović,HOU,G,NBA,17,12.4,0,0,0,0,,,pas d'info
+Nikola Jović,MIA,F,NBA,9,12.3,0,0,0,0,,,pas d'info
+Ben Sheppard,IND,G,NBA,1,12.2,0,0,0,0,,,pas d'info
+Mohamed Diawara,NYK,F,NBA,6,12.0,0,0,0,0,,,pas d'info
+Jarred Vanderbilt,LAL,F,NBA,12,12.0,0,0,0,0,,,pas d'info
+Marvin Bagley III,DEN,C,correction,14,11.9,0,0,0,0,,,pas d'info
+Alex Karaban,SAC,F,NBA,7,11.8,0,0,0,0,,,pas d'info
+Craig Porter Jr.,CLE,G,NBA,13,11.8,0,0,0,0,,,pas d'info
+Corey Kispert,ATL,F,NBA,9,11.7,0,0,0,0,,,pas d'info
+Quinten Post,MEM,C,NBA,11,11.7,0,0,0,0,,,pas d'info
+Zuby Ejiofor,ATL,F,NBA,10,11.6,0,0,0,0,,,pas d'info
+Sergio de Larrea,DAL,G,NBA,4,11.6,0,0,0,0,,,pas d'info
+Dominick Barlow,PHI,F,NBA,1,11.5,0,0,0,0,,,pas d'info
+Olivier-Maxence Prosper,MEM,C,correction,11,11.5,0,0,0,0,,,pas d'info
+Gary Trent Jr.,MIL,G,NBA,8,11.5,0,0,0,0,,,pas d'info
+Nikola Topić,OKC,G,NBA,3,11.4,0,0,0,0,,,pas d'info
+Carter Bryant,SAS,F,NBA,16,11.0,0,0,0,0,,,pas d'info
+Asa Newell,ATL,F,NBA,5,11.0,0,0,0,0,,,pas d'info
+Nikola Vučević,ORL,C,NBA,13,11.0,0,0,0,0,,,pas d'info
+Kobe Brown,IND,F,NBA,8,10.9,0,0,0,0,,,pas d'info
+Daeqwon Plowden,SAC,G,NBA,11,10.7,0,0,0,0,,,pas d'info
+Nique Clifford,OKC,G,NBA,14,10.6,0,0,0,0,,,pas d'info
+Tyus Jones,DEN,G,NBA,14,10.6,0,0,0,0,,,pas d'info
+Bryce McGowens,NOP,G,NBA,7,10.6,0,0,0,0,,,pas d'info
+Jordan McLaughlin,SAS,G,NBA,11,10.4,0,0,0,0,,,pas d'info
+Vít Krejčí,POR,G,NBA,7,10.3,0,0,0,0,,,pas d'info
+Kris Murray,MEM,F,NBA,13,10.3,0,0,0,0,,,pas d'info
+Tobe Awaka,CHI,C,correction,4,10.2,0,0,0,0,,,pas d'info
+RayJ Dennis,ATL,G,NBA,4,10.0,0,0,0,0,,,pas d'info
+Jose Alvarado,NYK,G,NBA,9,9.8,0,0,0,0,,,pas d'info
+Jordan Clarkson,NYK,G,NBA,12,9.8,0,0,0,0,,,pas d'info
+Jordan Hawkins,CHI,G,NBA,7,9.6,0,0,0,0,,,pas d'info
+Branden Carlson,POR,C,NBA,11,9.5,0,0,0,0,,,pas d'info
+Yang Hansen,POR,C,NBA,9,9.4,0,0,0,0,,,pas d'info
+Tony Bradley,UTA,C,NBA,8,8.9,0,0,0,0,,,pas d'info
+Simone Fontecchio,MIA,F,NBA,9,8.7,0,0,0,0,,,pas d'info
+Chaz Lanier,DET,G,NBA,7,8.5,0,0,0,0,,,pas d'info
+Chris Cenac Jr.,BOS,F,NBA,7,8.3,0,0,0,0,,,pas d'info
+Baba Miller,LAC,C,correction,13,8.3,0,0,0,0,,,pas d'info
+Caris LeVert,MIL,G,NBA,3,8.2,0,0,0,0,,,pas d'info
+Adou Thiero,LAL,G,NBA,6,8.2,0,0,0,0,,,pas d'info
+Dalton Knecht,NYK,F,NBA,4,8.1,0,0,0,0,,,pas d'info
+Devin Carter,BOS,G,NBA,2,8.0,0,0,0,0,,,pas d'info
+Alpha Diallo,DEN,G,NBA,4,8.0,0,0,0,0,,,pas d'info
+Liam McNeeley,CHA,F,NBA,9,8.0,0,0,0,0,,,pas d'info
+Jaylin Sellers,CHI,G,NBA,6,8.0,0,0,0,0,,,pas d'info
+Dru Smith,MIA,G,NBA,7,8.0,0,0,0,0,,,pas d'info
+Kyle Filipowski,UTA,C,NBA,10,7.9,0,0,0,0,,,pas d'info
+Rasheer Fleming,PHX,F,NBA,5,7.8,0,0,0,0,,,pas d'info
+Carson Cooper,LAL,F,NBA,3,7.7,0,0,0,0,,,pas d'info
+James Wiseman,NYK,C,NBA,7,7.7,0,0,0,0,,,pas d'info
+Ron Harper Jr.,BOS,G,NBA,8,7.5,0,0,0,0,,,pas d'info
+Taurean Prince,DET,F,NBA,3,7.4,0,0,0,0,,,pas d'info
+Cam Whitmore,DEN,F,NBA,2,7.4,0,0,0,0,,,pas d'info
+Drake Powell,BKN,G,NBA,5,7.2,0,0,0,0,,,pas d'info
+Oscar Tshiebwe,HOU,F,NBA,11,7.1,0,0,0,0,,,pas d'info
+Will Riley,WAS,F,NBA,14,7.0,0,0,0,0,,,pas d'info
+Micah Potter,POR,F,correction,8,6.7,0,0,0,0,,,pas d'info
+Dailyn Swain,CHI,F,NBA,4,6.7,0,0,0,0,,,pas d'info
+Josh Minott,BKN,C,correction,10,6.4,0,0,0,0,,,pas d'info
+Labaron Philon Jr.,PHI,G,NBA,12,6.2,0,0,0,0,,,pas d'info
+AJ Johnson,NOP,G,NBA,7,6.1,0,0,0,0,,,pas d'info
+John Tonje,POR,G,NBA,3,6.1,0,0,0,0,,,pas d'info
+Tarris Reed Jr.,SAS,C,NBA,10,6.0,0,0,0,0,,,pas d'info
+Isaiah Crawford,HOU,F,NBA,11,5.9,0,0,0,0,,,pas d'info
+Malevy Leons,GSW,F,NBA,11,5.8,0,0,0,0,,,pas d'info
+Pacôme Dadiet,NYK,F,NBA,5,5.7,0,0,0,0,,,pas d'info
+PJ Hall,CHA,C,NBA,2,5.7,0,0,0,0,,,pas d'info
+Elijah Harkless,DET,G,NBA,4,5.6,0,0,0,0,,,pas d'info
+Duop Reath,PHX,C,NBA,6,5.5,0,0,0,0,,,pas d'info
+Cameron Carr,LAL,G,NBA,7,5.3,0,0,0,0,,,pas d'info
+Tre Mann,WAS,G,NBA,7,5.3,0,0,0,0,,,pas d'info
+Julian Reese,NOP,F,NBA,6,5.3,0,0,0,0,,,pas d'info
+Brooks Barnhizer,OKC,G,NBA,9,5.2,0,0,0,0,,,pas d'info
+Jamaree Bouyea,PHX,G,NBA,7,5.0,0,0,0,0,,,pas d'info
+Cam Christie,LAC,G,NBA,8,4.8,0,0,0,0,,,pas d'info
+Jaden Bradley,TOR,G,NBA,9,4.7,0,0,0,0,,,pas d'info
+Malik Dia,NOP,F,NBA,2,4.6,0,0,0,0,,,pas d'info
+Mason Plumlee,SAC,F,NBA,2,4.6,0,0,0,0,,,pas d'info
+Tobi Lawal,DAL,F,NBA,8,4.5,0,0,0,0,,,pas d'info
+Jalen Pickett,LAC,G,NBA,6,4.5,0,0,0,0,,,pas d'info
+Bogoljub Marković,MIL,F,NBA,3,4.4,0,0,0,0,,,pas d'info
+Nick Martinelli,LAC,F,NBA,6,4.4,0,0,0,0,,,pas d'info
+Pat Spencer,PHX,G,NBA,4,4.4,0,0,0,0,,,pas d'info
+Dorian Finney-Smith,ATL,F,NBA,5,4.2,0,0,0,0,,,pas d'info
+Koa Peat,PHX,F,NBA,10,4.2,0,0,0,0,,,pas d'info
+Justin Edwards,PHI,F,NBA,7,4.0,0,0,0,0,,,pas d'info
+Ebuka Okorie,DET,G,NBA,5,4.0,0,0,0,0,,,pas d'info
+Tacko Fall,PHI,C,NBA,5,3.9,0,0,0,0,,,pas d'info
+Malachi Smith,TOR,G,NBA,4,3.9,0,0,0,0,,,pas d'info
+Anthony Gill,WAS,F,NBA,5,3.8,0,0,0,0,,,pas d'info
+Jae'Sean Tate,HOU,F,NBA,10,3.8,0,0,0,0,,,pas d'info
+Bruce Thornton,HOU,G,NBA,11,3.7,0,0,0,0,,,pas d'info
+Moussa Cissé,DAL,C,NBA,10,3.6,0,0,0,0,,,pas d'info
+Joshua Jefferson,BKN,F,NBA,1,3.6,0,0,0,0,,,pas d'info
+David Jones Garcia,SAS,G,NBA,5,3.6,0,0,0,0,,,pas d'info
+Zeke Nnaji,DEN,F,NBA,2,3.6,0,0,0,0,,,pas d'info
+Ben Saraf,BKN,G,NBA,1,3.6,0,0,0,0,,,pas d'info
+Chris Mañon,LAL,G,NBA,2,3.5,0,0,0,0,,,pas d'info
+Tolu Smith,DET,C,correction,9,3.5,0,0,0,0,,,pas d'info
+Jaden Hardy,LAL,G,NBA,8,3.4,0,0,0,0,,,pas d'info
+Jett Howard,DAL,G,NBA,7,3.4,0,0,0,0,,,pas d'info
+Colin Castleton,ORL,C,NBA,4,3.3,0,0,0,0,,,pas d'info
+Isaiah Evans,MIN,F,NBA,7,3.3,0,0,0,0,,,pas d'info
+Zyon Pullin,MIN,G,NBA,3,3.3,0,0,0,0,,,pas d'info
+Ryan Nembhard,DEN,G,NBA,3,3.2,0,0,0,0,,,pas d'info
+Karim López,MEM,F,NBA,6,2.9,0,0,0,0,,,pas d'info
+Bronny James,LAL,G,NBA,7,2.7,0,0,0,0,,,pas d'info
+Rayan Rupert,PHI,G,NBA,3,2.6,0,0,0,0,,,pas d'info
+Isaac Jones,DET,F,NBA,6,2.5,0,0,0,0,,,pas d'info
+Dillon Mitchell,BOS,F,NBA,1,2.5,0,0,0,0,,,pas d'info
+DaRon Holmes II,DEN,C,correction,4,2.4,0,0,0,0,,,pas d'info
+Caleb Love,PHI,G,NBA,3,2.4,0,0,0,0,,,pas d'info
+Ja'Kobi Gillespie,SAS,G,NBA,2,2.1,0,0,0,0,,,pas d'info
+Keshad Johnson,MIA,F,NBA,2,2.1,0,0,0,0,,,pas d'info
+Nick Richards,MIA,C,NBA,7,2.1,0,0,0,0,,,pas d'info
+Tre Donaldson,MIA,G,NBA,3,1.9,0,0,0,0,,,pas d'info
+Felix Okpara,WAS,C,NBA,3,1.8,0,0,0,0,,,pas d'info
+Rocco Zikarsky,MIN,C,NBA,1,1.7,0,0,0,0,,,pas d'info
+Maliq Brown,SAS,F,NBA,1,1.2,0,0,0,0,,,pas d'info
+Jaden Akins,NYK,G,NBA,2,1.0,0,0,0,0,,,pas d'info
+Reece Beekman,WAS,G,NBA,1,1.0,0,0,0,0,,,pas d'info
+Jonas Aidoo,UTA,C,NBA,0,,0,0,0,0,,,pas d'info
+Michael Ajayi,CHA,G,NBA,0,,0,0,0,0,,,pas d'info
+Zack Austin,CLE,G,NBA,0,,0,0,0,0,,,pas d'info
+Bradley Beal,LAC,G,NBA,0,,0,0,0,0,,,pas d'info
+Tarik Biberović,DAL,F,NBA,0,,0,0,0,0,,,pas d'info
+Tyler Bilodeau,BKN,F,NBA,0,,0,0,0,0,,,pas d'info
+Nate Bittle,TOR,C,NBA,0,,0,0,0,0,,,pas d'info
+Kylan Boswell,CHA,G,NBA,0,,0,0,0,0,,,pas d'info
+Johni Broome,MIN,F,NBA,0,,0,0,0,0,,,pas d'info
+Kobe Bufkin,UTA,G,NBA,0,,0,0,0,0,,,pas d'info
+Jimmy Butler III,GSW,F,NBA,0,,0,0,0,0,,,pas d'info
+Rafael Castro,ATL,C,NBA,0,,0,0,0,0,,,pas d'info
+Quadir Copeland,HOU,G,NBA,0,,0,0,0,0,,,pas d'info
+Donte DiVincenzo,MIN,G,NBA,0,,0,0,0,0,,,pas d'info
+Khalifa Diop,CLE,C,NBA,0,,0,0,0,0,,,pas d'info
+Johnny Furphy,IND,G,NBA,0,,0,0,0,0,,,pas d'info
+Vladislav Goldin,MIA,C,NBA,0,,0,0,0,0,,,pas d'info
+Mouhamed Gueye,ATL,F,NBA,0,,0,0,0,0,,,pas d'info
+Tobias Harris,SAS,F,NBA,0,,0,0,0,0,,,pas d'info
+Ariel Hukporti,PHI,C,NBA,0,,0,0,0,0,,,pas d'info
+Brandon Ingram,LAC,F,NBA,0,,0,0,0,0,,,pas d'info
+Harrison Ingram,UTA,F,NBA,0,,0,0,0,0,,,pas d'info
+Jonathan Isaac,ORL,F,NBA,0,,0,0,0,0,,,pas d'info
+Kam Jones,MIL,G,NBA,0,,0,0,0,0,,,pas d'info
+Arthur Kaluma,LAL,F,NBA,0,,0,0,0,0,,,pas d'info
+Dereck Lively II,DAL,C,NBA,0,,0,0,0,0,,,pas d'info
+Kevin McCullar Jr.,TOR,G,NBA,0,,0,0,0,0,,,pas d'info
+Jordan Miller,LAC,G,NBA,0,,0,0,0,0,,,pas d'info
+Moses Moody,GSW,G,NBA,0,,0,0,0,0,,,pas d'info
+Grant Nelson,BKN,F,NBA,0,,0,0,0,0,,,pas d'info
+Izaiyah Nelson,ORL,F,NBA,0,,0,0,0,0,,,pas d'info
+Tyler Nickel,NYK,F,NBA,0,,0,0,0,0,,,pas d'info
+Jusuf Nurkić,UTA,C,NBA,0,,0,0,0,0,,,pas d'info
+Ugonna Onyenso,DET,C,NBA,0,,0,0,0,0,,,pas d'info
+Sean Pedulla,SAC,G,NBA,0,,0,0,0,0,,,pas d'info
+Noah Penda,ORL,G,NBA,0,,0,0,0,0,,,pas d'info
+Julian Phillips,HOU,F,NBA,0,,0,0,0,0,,,pas d'info
+Kristaps Porziņģis,GSW,F,NBA,0,,0,0,0,0,,,pas d'info
+Jayden Quaintance,SAS,F,NBA,0,,0,0,0,0,,,pas d'info
+Maxime Raynaud,SAC,C,NBA,0,,0,0,0,0,,,pas d'info
+Orlando Robinson,CHI,C,NBA,0,,0,0,0,0,,,pas d'info
+Cormac Ryan,MIL,G,NBA,0,,0,0,0,0,,,pas d'info
+Richie Saunders,MEM,G,NBA,0,,0,0,0,0,,,pas d'info
+Shaedon Sharpe,POR,G,NBA,0,,0,0,0,0,,,pas d'info
+Ben Simmons,SAC,G,NBA,0,,0,0,0,0,,,pas d'info
+Thomas Sorber,OKC,C,NBA,0,,0,0,0,0,,,pas d'info
+Julian Strawther,DEN,G,NBA,0,,0,0,0,0,,,pas d'info
+Drew Timme,PHX,F,NBA,0,,0,0,0,0,,,pas d'info
+Nae'Qwan Tomlin,CLE,F,NBA,0,,0,0,0,0,,,pas d'info
+Ernest Udeh Jr.,CLE,C,NBA,0,,0,0,0,0,,,pas d'info
+Henri Veesaar,ATL,C,NBA,0,,0,0,0,0,,,pas d'info
+Tristan Vukčević,WAS,F,NBA,0,,0,0,0,0,,,pas d'info
+Jamir Watkins,WAS,F,NBA,0,,0,0,0,0,,,pas d'info
+Amari Williams,BOS,F,NBA,0,,0,0,0,0,,,pas d'info
+Mark Williams,PHX,C,NBA,0,,0,0,0,0,,,pas d'info
+Jalen Wilson,ATL,F,NBA,0,,0,0,0,0,,,pas d'info
