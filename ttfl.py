@@ -3178,6 +3178,21 @@ def first_tip_paris(sched: pd.DataFrame, day_et: dt.date):
     return min(tips) if tips else None
 
 
+def schedule_for_auto(now: dt.datetime) -> pd.DataFrame:
+    """Calendrier pour la decision horaire. Le cache ne garde les matchs ESPN que pour les jours passes : si le jour TTFL en cours
+    (et, pour le passage de minuit, la veille a New York) n'y figure pas, on le relit en direct (calendrier NBA, sinon ESPN)."""
+    sched = load_schedule()
+    need = sorted({pd.Timestamp(now.astimezone(NEW_YORK).date()), pd.Timestamp((now - dt.timedelta(hours=1)).astimezone(NEW_YORK).date())})
+    have = set(sched.date) if len(sched) else set()
+    if any(d not in have for d in need):
+        try:
+            sched = ensure_schedule(need, offline=False)
+            sched["date"] = pd.to_datetime(sched["date"])
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! calendrier du jour indisponible ({type(e).__name__})")
+    return sched
+
+
 def auto_decision(now: dt.datetime, last_full: str, sched: pd.DataFrame) -> tuple[str, str]:
     """('complete' | 'legere' | 'rien', raison). Complete : une fois par jour des 9 h (box scores), meme apres le debut des matchs si le
     telephone n'a pas pu la faire plus tot. Legere : cotes du jour et rapport (les blessures sont relues par le rapport), chaque heure
@@ -3212,7 +3227,7 @@ def cmd_auto(a):
         log.write_text("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-1500:]) + "\n", encoding="utf-8")
     f_full = DATA / "derniere_maj_complete.txt"
     last_full = f_full.read_text(encoding="utf-8").strip() if f_full.exists() else ""
-    mode, why = auto_decision(now, last_full, load_schedule())
+    mode, why = auto_decision(now, last_full, schedule_for_auto(now))
     if a.force:
         mode, why = a.force, "forcee a la main"
     if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES") and box_source() != "espn":   # ancien reglage GitHub sans box scores
