@@ -193,7 +193,6 @@ EXO_PLAYERS = [
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 SCHED_URL = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
-BOX_URL = "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_{gid}.json"   # box score officiel d'un match (serveur de fichiers NBA, accessible depuis GitHub)
 ESPN_INJ_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
 
 LOG_COLS = ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "GAME_ID", "GAME_DATE",
@@ -698,86 +697,133 @@ V3_FIELDS = {"PTS": "points", "REB": "reboundsTotal", "AST": "assists", "STL": "
 
 
 def box_source() -> str:
-    """'cdn' : box scores lus sur cdn.nba.com (GitHub, ou il n'y a pas acces a stats.nba.com) ; sinon 'stats' (stats.nba.com, telephone)."""
-    return "cdn" if __import__("os").environ.get("TTFL_BOX_SOURCE", "").lower() == "cdn" else "stats"
+    """'espn' : box scores lus sur ESPN (GitHub, dont la NBA bloque les serveurs) ; sinon 'stats' (stats.nba.com, telephone)."""
+    return "espn" if __import__("os").environ.get("TTFL_BOX_SOURCE", "").lower() in ("espn", "cdn") else "stats"
 
 
-def cdn_box_rows(js: dict, date: str, season: str) -> list[dict]:
-    """Box score cdn.nba.com -> lignes au format de logs.csv (memes colonnes que PlayerGameLogs de stats.nba.com)."""
-    g = js["game"]
+ESPN_LABELS = {"MIN": "MIN", "PTS": "PTS", "FG": ("FGM", "FGA"), "3PT": ("FG3M", "FG3A"), "FT": ("FTM", "FTA"),
+               "REB": "REB", "AST": "AST", "TO": "TOV", "STL": "STL", "BLK": "BLK"}
+
+
+def espn_box_rows(summary: dict) -> list[dict]:
+    """Resume de match ESPN -> lignes brutes (identifiants ESPN), une par joueur entre en jeu."""
     rows = []
-    for side, other in (("homeTeam", "awayTeam"), ("awayTeam", "homeTeam")):
-        t, o = g[side], g[other]
-        for p in t.get("players", []):
-            st = p.get("statistics") or {}
-            mins = parse_minutes(st.get("minutes") or st.get("minutesCalculated"))
-            if str(p.get("played", "1")) != "1" or mins <= 0:
-                continue                      # comme stats.nba.com : seulement les joueurs entres en jeu
-            rows.append(dict(
-                PLAYER_ID=int(p["personId"]), PLAYER_NAME=f"{p.get('firstName', '')} {p.get('familyName', '')}".strip() or p.get("name", ""),
-                TEAM_ID=int(t["teamId"]), TEAM_ABBREVIATION=t["teamTricode"], GAME_ID=str(g["gameId"]), GAME_DATE=date,
-                MATCHUP=f"{t['teamTricode']} vs. {o['teamTricode']}" if side == "homeTeam" else f"{t['teamTricode']} @ {o['teamTricode']}",
-                MIN=round(mins, 1), FGM=int(st.get("fieldGoalsMade", 0)), FGA=int(st.get("fieldGoalsAttempted", 0)),
-                FG3M=int(st.get("threePointersMade", 0)), FG3A=int(st.get("threePointersAttempted", 0)),
-                FTM=int(st.get("freeThrowsMade", 0)), FTA=int(st.get("freeThrowsAttempted", 0)),
-                REB=int(st.get("reboundsTotal", 0)), AST=int(st.get("assists", 0)), TOV=int(st.get("turnovers", 0)),
-                STL=int(st.get("steals", 0)), BLK=int(st.get("blocks", 0)), PTS=int(st.get("points", 0)),
-                SEASON_YEAR=season, SEASON_TYPE="Playoffs" if str(g["gameId"]).startswith("004") else "Regular Season"))
+    for tm in (summary.get("boxscore") or {}).get("players", []):
+        abbr = tm["team"]["abbreviation"]
+        abbr = ESPN_FIX.get(abbr, abbr)
+        for blk in tm.get("statistics", []):
+            labels = blk.get("labels") or []
+            for a in blk.get("athletes", []):
+                vals = a.get("stats") or []
+                if a.get("didNotPlay") or len(vals) != len(labels):
+                    continue
+                r = dict(espn_id=str(a["athlete"]["id"]), name=a["athlete"].get("displayName", ""), team=abbr)
+                for lab, v in zip(labels, vals):
+                    tgt = ESPN_LABELS.get(lab)
+                    if tgt is None:
+                        continue
+                    if isinstance(tgt, tuple):
+                        mk, at = (str(v).split("-") + ["0"])[:2]
+                        r[tgt[0]], r[tgt[1]] = int(mk or 0), int(at or 0)
+                    elif tgt == "MIN":
+                        r["MIN"] = parse_minutes(v)
+                    else:
+                        r[tgt] = int(float(v or 0))
+                if r.get("MIN", 0) > 0 and all(k in r for k in ("PTS", "FGM", "FTM", "REB", "AST", "TOV", "STL", "BLK")):
+                    rows.append(r)
     return rows
 
 
-def update_from_cdn(old: pd.DataFrame, playoffs: bool = False) -> pd.DataFrame:
-    """Box scores des matchs termines depuis la derniere date connue (moins 2 jours, pour corriger les retouches de la NBA), lus sur cdn.nba.com.
-    Les matchs deja presents sont reecrits et compares : on affiche combien de lignes sont identiques a stats.nba.com (controle de la source)."""
+def update_from_espn(old: pd.DataFrame, playoffs: bool = False) -> tuple[pd.DataFrame, set]:
+    """Box scores des matchs termines depuis la derniere date connue (moins 2 jours), lus sur ESPN, au format de logs.csv.
+    Les joueurs sont retrouves par leur nom (et leur equipe) parmi ceux deja connus, pour garder les identifiants NBA ;
+    un inconnu recoit un identifiant provisoire (negatif), remplace des que le telephone envoie ses donnees.
+    Renvoie (nouvelles lignes, matchs relus) ; les matchs relus remplacent leur ancienne version dans logs.csv."""
     import requests
-    hdr = dict(UA, Referer="https://www.nba.com/", Origin="https://www.nba.com", Accept="application/json")
     cur = season_of(today_et())
-    sch = load_schedule()
-    sch = sch[~sch.id.astype(str).str.startswith("espn")].copy()
-    sch["d"] = sch.date.dt.strftime("%Y-%m-%d")
-    kinds = ("002", "004") if playoffs else ("002",)
     have = old[old.SEASON_YEAR == cur] if len(old) else old
-    start = ((pd.to_datetime(have.GAME_DATE).max() - pd.Timedelta(days=2)).strftime("%Y-%m-%d") if len(have)
-             else f"{cur[:4]}-10-01")
-    end = today_et().strftime("%Y-%m-%d")              # les matchs du jour TTFL en cours ne sont pas encore joues
-    todo = sch[(sch.d >= start) & (sch.d < end) & sch.id.astype(str).str[:3].isin(kinds)].sort_values("d")
-    print(f"-> box scores {cur} sur cdn.nba.com depuis le {start[8:]}/{start[5:7]} : {len(todo)} matchs")
-    rows, ok, unfinished, failed = [], 0, 0, 0
-    for _, g in todo.iterrows():
+    d0 = ((pd.to_datetime(have.GAME_DATE).max() - pd.Timedelta(days=2)).date() if len(have) else dt.date(int(cur[:4]), 10, 1))
+    d1 = today_et() - dt.timedelta(days=1)
+    print(f"-> box scores {cur} sur ESPN du {d0:%d/%m} au {d1:%d/%m}")
+    # identifiants NBA connus : (nom, equipe) puis nom seul s'il est unique
+    ref = old[["PLAYER_ID", "PLAYER_NAME", "TEAM_ABBREVIATION", "GAME_DATE"]].sort_values("GAME_DATE") if len(old) else pd.DataFrame(columns=["PLAYER_ID", "PLAYER_NAME", "TEAM_ABBREVIATION", "GAME_DATE"])
+    pl = load_players()
+    by_team = {(norm(n), t): int(i) for i, n, t in zip(ref.PLAYER_ID, ref.PLAYER_NAME, ref.TEAM_ABBREVIATION)}
+    names = pd.concat([ref[["PLAYER_ID", "PLAYER_NAME"]].rename(columns={"PLAYER_NAME": "NAME"}), pl[["PLAYER_ID", "NAME"]]]).drop_duplicates()
+    names["k"] = names.NAME.map(norm)
+    uniq = names.drop_duplicates(["k", "PLAYER_ID"]).groupby("k").PLAYER_ID.agg(list)
+    by_name = {k: int(v[0]) for k, v in uniq.items() if len(v) == 1}
+    team_id = dict(zip(old.TEAM_ABBREVIATION, old.TEAM_ID)) if len(old) else {}
+    name_of = dict(zip(names.PLAYER_ID, names.NAME))   # on garde l'orthographe NBA du nom (accents) pour les joueurs reconnus
+    gid_of = {}                                        # (date, domicile, exterieur) -> identifiant NBA du match, s'il est connu
+    if len(old):
+        h = old[old.MATCHUP.astype(str).str.contains("vs.", regex=False)]
+        gid_of.update({(d, t, m.split()[-1]): str(g) for d, t, m, g in zip(h.GAME_DATE, h.TEAM_ABBREVIATION, h.MATCHUP, h.GAME_ID)})
+    sch = load_schedule()
+    for _, g in sch[~sch.id.astype(str).str.startswith("espn")].iterrows():
+        gid_of.setdefault((g.date.strftime("%Y-%m-%d"), g.home, g.away), str(g.id))
+    types = {2: "Regular Season", 3: "Playoffs"} if playoffs else {2: "Regular Season"}
+    rows, games, unknown, failed, n_ok = [], set(), [], 0, 0
+    day = d0
+    while day <= d1:
         try:
-            r = requests.get(BOX_URL.format(gid=g.id), headers=hdr, timeout=30)
-            if r.status_code == 404:
-                unfinished += 1
-                continue
+            r = requests.get(ESPN_SB_URL, params={"dates": day.strftime("%Y%m%d")}, headers=UA, timeout=20)
             r.raise_for_status()
-            js = r.json()
+            evs = r.json().get("events", [])
         except Exception as e:  # noqa: BLE001
             failed += 1
-            if failed <= 3:
-                print(f"   ! {g.d} {g.away}@{g.home} : {type(e).__name__} {str(e)[:100]}")
-            continue
-        if int(js["game"].get("gameStatus", 0)) != 3:      # 3 = termine
-            unfinished += 1
-            continue
-        rows += cdn_box_rows(js, g.d, cur)
-        ok += 1
-        time.sleep(0.2)
-    print(f"   {ok} matchs termines lus ({len(rows)} lignes)" + (f", {unfinished} pas encore termines" if unfinished else "")
-          + (f", {failed} injoignables" if failed else ""))
-    if failed and not ok:
-        raise RuntimeError("cdn.nba.com injoignable")
+            print(f"   ! {day:%d/%m} : {type(e).__name__} {str(e)[:100]}")
+            evs = []
+        iso = day.strftime("%Y-%m-%d")
+        for ev in evs:
+            stype = (ev.get("season") or {}).get("type")
+            comp = (ev.get("competitions") or [{}])[0]
+            if stype not in types or not (((ev.get("status") or {}).get("type") or {}).get("completed")):
+                continue
+            t = {c.get("homeAway"): ESPN_FIX.get(c["team"]["abbreviation"], c["team"]["abbreviation"]) for c in comp.get("competitors", [])}
+            if "home" not in t or "away" not in t:
+                continue
+            try:
+                js = requests.get(ESPN_SUM_URL, params={"event": ev["id"]}, headers=UA, timeout=20).json()
+                raw = espn_box_rows(js)
+            except Exception as e:  # noqa: BLE001
+                failed += 1
+                print(f"   ! {iso} {t['away']}@{t['home']} : {type(e).__name__} {str(e)[:100]}")
+                continue
+            if not raw:
+                continue
+            gid = gid_of.get((iso, t["home"], t["away"]), f"espn{ev['id']}")
+            games.add((iso, t["home"], t["away"]))
+            n_ok += 1
+            for x in raw:
+                k = norm(x["name"])
+                pid = by_team.get((k, x["team"])) or by_name.get(k)
+                if pid is None:
+                    pid = -int(x["espn_id"])
+                    unknown.append(f"{x['name']} ({x['team']})")
+                opp = t["away"] if x["team"] == t["home"] else t["home"]
+                rows.append(dict(PLAYER_ID=pid, PLAYER_NAME=name_of.get(pid, x["name"]), TEAM_ID=team_id.get(x["team"], 0), TEAM_ABBREVIATION=x["team"],
+                                 GAME_ID=gid, GAME_DATE=iso,
+                                 MATCHUP=f"{x['team']} vs. {opp}" if x["team"] == t["home"] else f"{x['team']} @ {opp}",
+                                 MIN=round(x["MIN"], 1), **{c: x[c] for c in ("FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "REB", "AST", "TOV", "STL", "BLK", "PTS")},
+                                 SEASON_YEAR=cur, SEASON_TYPE=types[stype]))
+            time.sleep(0.2)
+        day += dt.timedelta(days=1)
+    print(f"   {n_ok} matchs termines lus ({len(rows)} lignes)" + (f", {failed} erreurs" if failed else ""))
+    if unknown:
+        print(f"   {len(unknown)} joueur(s) inconnu(s), identifiant provisoire : " + ", ".join(sorted(set(unknown))[:8]))
+    if failed and not n_ok:
+        raise RuntimeError("ESPN injoignable")
     new = pd.DataFrame(rows, columns=LOG_COLS + ["SEASON_TYPE"])
     if len(old) and len(new):              # controle : les lignes deja connues (stats.nba.com) sont-elles identiques ?
-        key = ["PLAYER_ID", "GAME_ID"]
         cols = ["FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "REB", "AST", "TOV", "STL", "BLK", "PTS"]
-        o2 = old.assign(GAME_ID=old.GAME_ID.astype(str))
-        m = new.merge(o2[key + cols], on=key, suffixes=("", "_o"))
+        m = new.merge(old[["PLAYER_ID", "GAME_DATE"] + cols], on=["PLAYER_ID", "GAME_DATE"], suffixes=("", "_o"))
         if len(m):
             same = (m[cols].to_numpy() == m[[c + "_o" for c in cols]].to_numpy()).all(axis=1)
             print(f"   controle : {int(same.sum())}/{len(m)} lignes deja connues identiques a stats.nba.com")
             for _, x in m[~same].head(5).iterrows():
                 print(f"     {x.GAME_DATE} {x.PLAYER_NAME} : TTFL {_ttfl_row({c: x[c + '_o'] for c in cols})} -> {_ttfl_row(x)}")
-    return new
+    return new, games
 
 
 def parse_minutes(v) -> float:
@@ -914,10 +960,10 @@ def cmd_update(a):
     except ImportError:
         sys.exit("Installe les dependances :  pip install -r requirements.txt")
     DATA.mkdir(parents=True, exist_ok=True)
-    if getattr(a, "cdn", False):
-        __import__("os").environ["TTFL_BOX_SOURCE"] = "cdn"
-    cdn = box_source() == "cdn"
-    if cdn:                                  # calendrier d'abord : il donne la liste des matchs a lire
+    if getattr(a, "espn", False):
+        __import__("os").environ["TTFL_BOX_SOURCE"] = "espn"
+    cdn = box_source() == "espn"             # (nom historique de la variable : source hors stats.nba.com)
+    if cdn:                                  # calendrier d'abord : il sert a retrouver les identifiants NBA des matchs
         print("-> calendrier")
         try:
             sch = fetch_schedule()
@@ -930,7 +976,7 @@ def cmd_update(a):
     old = load_logs()
     frames = [old] if len(old) else []
     types = ["Regular Season"] + (["Playoffs"] if a.playoffs else [])
-    for s in ([] if cdn else seasons):      # source cdn : box scores lus juste apres, match par match
+    for s in ([] if cdn else seasons):      # source ESPN : box scores lus juste apres, match par match
         for st in types:
             kw = dict(season_nullable=s, season_type_nullable=st, timeout=120)
             have = old[(old.SEASON_YEAR == s) & (old.SEASON_TYPE == st)] if len(old) else old
@@ -950,7 +996,13 @@ def cmd_update(a):
             print(f"   {len(df)} lignes")
             frames.append(df)
     if cdn:
-        df = update_from_cdn(old, a.playoffs)      # leve une erreur si cdn.nba.com est injoignable : la mise a jour complete echoue proprement
+        df, regames = update_from_espn(old, a.playoffs)   # leve une erreur si ESPN est injoignable : la mise a jour complete echoue proprement
+        if len(df) and len(old):                           # un match relu remplace son ancienne version (meme s'il avait un autre identifiant)
+            o = old.assign(GAME_ID=old.GAME_ID.astype(str))
+            home = np.where(o.MATCHUP.astype(str).str.contains("vs.", regex=False), o.TEAM_ABBREVIATION, o.MATCHUP.astype(str).str.split().str[-1])
+            away = np.where(o.MATCHUP.astype(str).str.contains("vs.", regex=False), o.MATCHUP.astype(str).str.split().str[-1], o.TEAM_ABBREVIATION)
+            keep = [(d, h, w) not in regames for d, h, w in zip(o.GAME_DATE, home, away)]
+            frames = [o[keep]]
         if len(df):
             frames.append(df)
     if not frames:
@@ -3163,7 +3215,7 @@ def cmd_auto(a):
     mode, why = auto_decision(now, last_full, load_schedule())
     if a.force:
         mode, why = a.force, "forcee a la main"
-    if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES") and box_source() != "cdn":   # ancien reglage GitHub sans box scores
+    if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES") and box_source() != "espn":   # ancien reglage GitHub sans box scores
         mode, why = "legere", why + " ; box scores fournis par le telephone"
     if a.simulation:
         print(f"Maintenant : {now:%d/%m %H:%M} (Paris). Derniere mise a jour complete : {last_full or 'jamais'}.")
@@ -3500,7 +3552,7 @@ def main():
     u = sub.add_parser("update", help="telecharge / actualise les donnees")
     u.add_argument("--playoffs", action="store_true", help="inclure aussi les box scores de Playoffs")
     u.add_argument("--no-verify", action="store_true", help="ne pas verifier les matchs recents aupres du second service")
-    u.add_argument("--cdn", action="store_true", help="box scores lus sur cdn.nba.com au lieu de stats.nba.com (automatique sur GitHub : TTFL_BOX_SOURCE=cdn)")
+    u.add_argument("--espn", action="store_true", help="box scores lus sur ESPN au lieu de stats.nba.com (automatique sur GitHub : TTFL_BOX_SOURCE=espn)")
     u.add_argument("--extra", nargs="*", metavar="SAISON", help="telecharge aussi d'anciennes saisons (ex. --extra 2024-25), une seule fois ; sert aux backtests, sans effet sur les projections")
     u.set_defaults(fn=cmd_update)
 

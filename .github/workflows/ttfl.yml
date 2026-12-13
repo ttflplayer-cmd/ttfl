@@ -1,6 +1,6 @@
 # Mise a jour automatique de la page TTFL sur GitHub (gratuit pour un depot public).
 # Chaque heure, "python ttfl.py auto" decide seul quoi faire (memes regles que sur le telephone, heure de Paris) :
-#   9 h : mise a jour complete (box scores de la veille via cdn.nba.com) ; puis legere chaque heure jusqu'au 1er match (minuit au plus tard) ; 9 h et 17 h quoi qu'il arrive.
+#   9 h : mise a jour complete (box scores de la veille via ESPN) ; puis legere chaque heure jusqu'au 1er match (minuit au plus tard) ; 9 h et 17 h quoi qu'il arrive.
 # Les donnees sont gardees dans la branche "donnees" du depot ; la page est publiee sur GitHub Pages.
 name: TTFL
 
@@ -51,7 +51,7 @@ jobs:
       - name: Mise a jour TTFL
         env:
           TZ: Europe/Paris
-          TTFL_BOX_SOURCE: "cdn"   # stats.nba.com refuse les serveurs de GitHub : box scores lus sur cdn.nba.com (serveur de fichiers NBA)
+          TTFL_BOX_SOURCE: "espn"   # la NBA (stats.nba.com et cdn.nba.com) refuse les serveurs de GitHub : box scores lus sur ESPN
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           if [ "$MODE" = "auto" ]; then
