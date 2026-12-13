@@ -1,0 +1,89 @@
+JOUEURS AU POSTE NBA HYBRIDE (classes par score TTFL moyen 2026-27). Poste retenu = premiere lettre du poste NBA, sauf correction manuelle (*).
+Pour corriger : data/postes_override.csv  (colonnes name,pos ; pos = G, F ou C), ou envoie la liste a l'assistant.
+
+Victor Wembanyama            SAS   NBA F-C  -> retenu C*    54.0 TTFL en 31 matchs
+Luka Dončić                  LAL   NBA F-G  -> retenu G*    48.5 TTFL en 25 matchs
+Anthony Davis                WAS   NBA F-C  -> retenu F     43.4 TTFL en 26 matchs
+Scottie Barnes               TOR   NBA F-G  -> retenu F     42.4 TTFL en 20 matchs
+Karl-Anthony Towns           NYK   NBA C-F  -> retenu C     41.0 TTFL en 29 matchs
+Jayson Tatum                 BOS   NBA F-G  -> retenu F     39.2 TTFL en 29 matchs
+Joel Embiid                  PHI   NBA C-F  -> retenu C     34.3 TTFL en 21 matchs
+Bam Adebayo                  MIA   NBA C-F  -> retenu C     34.1 TTFL en 31 matchs
+Domantas Sabonis             SAC   NBA F-C  -> retenu C*    32.7 TTFL en 28 matchs
+Julius Randle                BKN   NBA F-C  -> retenu F     32.3 TTFL en 30 matchs
+Amen Thompson                HOU   NBA G-F  -> retenu G     29.8 TTFL en 29 matchs
+Jaylen Brown                 PHI   NBA G-F  -> retenu F*    28.5 TTFL en 20 matchs
+Ty Jerome                    MEM   NBA G-F  -> retenu G     28.2 TTFL en 19 matchs
+Ausar Thompson               DET   NBA G-F  -> retenu F*    27.7 TTFL en 29 matchs
+Chet Holmgren                OKC   NBA C-F  -> retenu F*    26.3 TTFL en 3 matchs
+RJ Barrett                   TOR   NBA F-G  -> retenu F     25.2 TTFL en 21 matchs
+Onyeka Okongwu               ATL   NBA F-C  -> retenu C*    24.7 TTFL en 29 matchs
+Isaiah Hartenstein           OKC   NBA C-F  -> retenu C     23.9 TTFL en 29 matchs
+Lauri Markkanen              UTA   NBA F-C  -> retenu F     23.4 TTFL en 15 matchs
+Wendell Carter Jr.           ORL   NBA C-F  -> retenu C     23.3 TTFL en 28 matchs
+Daniel Gafford               DAL   NBA F-C  -> retenu C*    23.2 TTFL en 29 matchs
+Naz Reid                     CHA   NBA C-F  -> retenu F*    22.9 TTFL en 29 matchs
+OG Anunoby                   NYK   NBA F-G  -> retenu F     22.5 TTFL en 25 matchs
+Dillon Brooks                PHX   NBA G-F  -> retenu F*    22.4 TTFL en 27 matchs
+Jalen Smith                  CHI   NBA F-C  -> retenu C*    22.1 TTFL en 24 matchs
+Jaxson Hayes                 UTA   NBA C-F  -> retenu C     21.5 TTFL en 27 matchs
+De'Andre Hunter              SAC   NBA F-G  -> retenu F     20.2 TTFL en 27 matchs
+Jalen Williams               OKC   NBA G-F  -> retenu F*    20.0 TTFL en 3 matchs
+Andrew Nembhard              IND   NBA G-F  -> retenu G     19.9 TTFL en 26 matchs
+Charles Bassey               GSW   NBA F-C  -> retenu C*    19.8 TTFL en 29 matchs
+Jaren Jackson Jr.            UTA   NBA F-C  -> retenu C*    19.8 TTFL en 9 matchs
+Terrence Shannon Jr          MIN   NBA G-F  -> retenu G     19.8 TTFL en 23 matchs
+John Collins                 DET   NBA F-C  -> retenu F     19.6 TTFL en 30 matchs
+Devin Vassell                SAS   NBA G-F  -> retenu F*    18.5 TTFL en 31 matchs
+Aaron Nesmith                IND   NBA G-F  -> retenu F*    18.4 TTFL en 27 matchs
+Kelly Oubre Jr.              IND   NBA F-G  -> retenu F     18.4 TTFL en 28 matchs
+Justin Champagnie            WAS   NBA G-F  -> retenu G     18.0 TTFL en 4 matchs
+Isaiah Stewart               MEM   NBA F-C  -> retenu C*    16.7 TTFL en 26 matchs
+Kevin Porter Jr.             ORL   NBA G-F  -> retenu G     16.2 TTFL en 10 matchs
+Mikal Bridges                NYK   NBA G-F  -> retenu G*    15.7 TTFL en 31 matchs
+Klay Thompson                MIA   NBA G-F  -> retenu G     15.5 TTFL en 30 matchs
+Myles Turner                 MIL   NBA C-F  -> retenu C     15.2 TTFL en 19 matchs
+Robert Williams III          POR   NBA C-F  -> retenu C     15.2 TTFL en 24 matchs
+DeMar DeRozan                DEN   NBA G-F  -> retenu F*    14.9 TTFL en 26 matchs
+Keldon Johnson               SAS   NBA F-G  -> retenu F     14.8 TTFL en 25 matchs
+Kevin Huerter                DET   NBA G-F  -> retenu F*    14.6 TTFL en 29 matchs
+Moritz Wagner                BKN   NBA F-C  -> retenu C*    14.6 TTFL en 21 matchs
+Goga Bitadze                 ORL   NBA C-F  -> retenu C     14.5 TTFL en 25 matchs
+Mitchell Robinson            BOS   NBA C-F  -> retenu C     14.5 TTFL en 25 matchs
+Kenrich Williams             OKC   NBA G-F  -> retenu F*    14.0 TTFL en 31 matchs
+Isaac Okoro                  CHI   NBA F-G  -> retenu F     12.3 TTFL en 30 matchs
+Sandro Mamukelashvili        LAL   NBA F-C  -> retenu C*    12.3 TTFL en 31 matchs
+Thomas Bryant                CLE   NBA C-F  -> retenu C     12.3 TTFL en 22 matchs
+Max Strus                    LAC   NBA G-F  -> retenu F*    12.1 TTFL en 23 matchs
+Noah Clowney                 BKN   NBA F-C  -> retenu F     12.1 TTFL en 30 matchs
+Trendon Watford              NOP   NBA G-F  -> retenu G     12.0 TTFL en 18 matchs
+Mario Hezonja                CLE   NBA F-G  -> retenu F     11.9 TTFL en 24 matchs
+Draymond Green               GSW   NBA F-C  -> retenu C*    11.3 TTFL en 23 matchs
+Santi Aldama                 DAL   NBA F-C  -> retenu F     11.3 TTFL en 20 matchs
+Dean Wade                    PHI   NBA F-C  -> retenu F     11.1 TTFL en 19 matchs
+Matisse Thybulle             LAL   NBA G-F  -> retenu F*    10.8 TTFL en 30 matchs
+Gradey Dick                  LAC   NBA G-F  -> retenu F*    10.2 TTFL en 22 matchs
+Luke Kornet                  SAS   NBA C-F  -> retenu C      9.6 TTFL en 30 matchs
+Karlo Matković               NOP   NBA F-C  -> retenu C*     8.9 TTFL en 20 matchs
+Svi Mykhailiuk               UTA   NBA G-F  -> retenu G      8.5 TTFL en 26 matchs
+Larry Nance Jr.              IND   NBA F-C  -> retenu F      7.8 TTFL en 27 matchs
+Graham Ike                   GSW   NBA F-C  -> retenu C*     7.4 TTFL en 17 matchs
+Jaylon Tyson                 CLE   NBA G-F  -> retenu F*     7.4 TTFL en 17 matchs
+Oscar Tshiebwe               HOU   NBA F-C  -> retenu F      6.9 TTFL en 12 matchs
+Zach Collins                 CHI   NBA F-C  -> retenu C*     6.7 TTFL en 18 matchs
+Chaney Johnson               BKN   NBA G-F  -> retenu G      5.9 TTFL en 17 matchs
+Micah Peavy                  OKC   NBA G-F  -> retenu G      5.8 TTFL en 20 matchs
+Bennedict Mathurin           NOP   NBA G-F  -> retenu G      5.5 TTFL en 13 matchs
+Tony Bradley                 --    NBA C-F  -> retenu C      5.3 TTFL en 9 matchs
+Rayan Rupert                 PHI   NBA G-F  -> retenu G      4.2 TTFL en 6 matchs
+Zeke Nnaji                   LAC   NBA F-C  -> retenu F      3.7 TTFL en 7 matchs
+Drake Powell                 BKN   NBA G-F  -> retenu G      3.6 TTFL en 5 matchs
+Ron Harper Jr.               BOS   NBA G-F  -> retenu G      3.3 TTFL en 19 matchs
+Daeqwon Plowden              SAC   NBA G-F  -> retenu G      3.0 TTFL en 20 matchs
+Mason Plumlee                --    NBA F-C  -> retenu F      3.0 TTFL en 2 matchs
+Kyle Anderson                TOR   NBA F-G  -> retenu F      2.9 TTFL en 15 matchs
+Kon Knueppel                 CHA   NBA G-F  -> retenu G      2.0 TTFL en 1 matchs
+Terance Mann                 NOP   NBA G-F  -> retenu G      1.9 TTFL en 14 matchs
+Amari Williams               BOS   NBA F-C  -> retenu F     -1.0 TTFL en 1 matchs
+
+84 joueurs hybrides sur 505.

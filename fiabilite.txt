@@ -1,0 +1,27 @@
+FIABILITE DE « POSTE CONTRE EQUIPE » (saison 2026-27, avec 2025-26 comme saison precedente)
+
+Matchs joues par equipe en 2026-27 : de 7 a 10 (mediane 9).
+Performances de 18 minutes et plus par case (equipe x poste), saison en cours : G ~28, F ~25, C ~10 ; saison precedente : G ~244, F ~252, C ~104.
+Performances par case selon le seuil de minutes (saison en cours) : 20 min : G ~26, F ~22, C ~9 | 18 min (en vigueur) : G ~28, F ~25, C ~10 | 15 min : G ~32, F ~28, C ~12.
+Bruit d'un score individuel (ecart-type) : 13.8 points.
+MESURE BRUTE (score concede) sur 2025-26 : ecart REEL entre equipes 1.27 point ; fiabilite d'une saison complete (deux moities de saison) : 62 % ; lissage optimal K = σ²/τ² = 118.
+MESURE CORRIGEE (ce que l'equipe concede par rapport au niveau habituel des joueurs qui l'affrontent) : bruit d'un score 11.5 point (au lieu de 13.8), ecart reel 1.45, fiabilite d'une saison 75 % (au lieu de 62 %), lissage optimal K = 63.
+   -> en vigueur : OPP_ADJUST_PLAYERS = True, K_OPP = 45 ; valeur mesuree a retenir : K_OPP = 63
+Adversaires DISTINCTS deja rencontres en 2026-27 : de 5 a 10 par equipe (matchs joues : de 7 a 10).
+
+Persistance de la defense 2025-26 -> 2026-27 (matchs deja joues) : correlation observee +0.41 sur 90 cases, soit une persistance d'environ 100 % (intervalle 65 a 100 %).
+Meme chose sur la mesure CORRIGEE du niveau des joueurs (2025-26 -> 2026-27) : correlation observee +0.31 sur 90 cases, soit une persistance d'environ 67 % (intervalle 24 a 100 %).
+CONTINUITE D'EFFECTIF (part des minutes de 2025-26 jouee par des joueurs qui sont dans l'equipe aujourd'hui) : de 40 % (LAL) a 94 % (SAS), mediane 67 %.
+   les plus remaniees : LAL 40 %, LAC 49 %, MEM 52 %, CHI 55 %, PHI 56 %, DAL 56 %
+   les plus stables   : SAS 94 %, ORL 90 %, NYK 88 %, NOP 85 %, HOU 84 %, GSW 77 %
+   equipes STABLES   : correlation +0.44 sur 45 cases (persistance 100 %, intervalle 51 a 100 %) ; mesure corrigee : +0.44 sur 45 cases
+   equipes REMANIEES : correlation +0.34 sur 45 cases (persistance 98 %, intervalle 14 a 100 %) ; mesure corrigee : +0.05 sur 45 cases
+   -> INDICATION (non significative) que la defense de l'an dernier informe plus les equipes stables (ecart de correlation +0.38, z = +1.9, mesure corrigee).
+   (information seulement : la saison precedente n'est PAS utilisee pour la defense des equipes. 100 % = l'equipe defend comme l'an dernier ; 0 % = tout est nouveau.)
+
+A partir de combien de matchs la saison en cours SEULE devient-elle fiable ? (mesure corrigee ; part du vrai ecart retrouvee)
+   poste G : 50 % a ~20 matchs, 70 % a ~47 matchs, 80 % a ~80 matchs (3.1 performances par match)
+   poste F : 50 % a ~23 matchs, 70 % a ~53 matchs, 80 % a ~90 matchs (2.8 performances par match)
+   poste C : 50 % a ~56 matchs, 70 % a ~131 matchs, 80 % a ~225 matchs (1.1 performances par match)
+
+REGLAGE A RETENIR (saison precedente non utilisee, mesure corrigee du niveau des joueurs) : K_OPP = σ²/τ² = 63   (actuel : 45 ; ecart notable : dis-moi et je l'ajuste)
