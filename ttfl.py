@@ -193,6 +193,7 @@ EXO_PLAYERS = [
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 SCHED_URL = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
+BOX_URL = "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_{gid}.json"   # box score officiel d'un match (serveur de fichiers NBA, accessible depuis GitHub)
 ESPN_INJ_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
 
 LOG_COLS = ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "GAME_ID", "GAME_DATE",
@@ -696,6 +697,89 @@ V3_FIELDS = {"PTS": "points", "REB": "reboundsTotal", "AST": "assists", "STL": "
              "FG3A": "threePointersAttempted", "FTM": "freeThrowsMade", "FTA": "freeThrowsAttempted"}
 
 
+def box_source() -> str:
+    """'cdn' : box scores lus sur cdn.nba.com (GitHub, ou il n'y a pas acces a stats.nba.com) ; sinon 'stats' (stats.nba.com, telephone)."""
+    return "cdn" if __import__("os").environ.get("TTFL_BOX_SOURCE", "").lower() == "cdn" else "stats"
+
+
+def cdn_box_rows(js: dict, date: str, season: str) -> list[dict]:
+    """Box score cdn.nba.com -> lignes au format de logs.csv (memes colonnes que PlayerGameLogs de stats.nba.com)."""
+    g = js["game"]
+    rows = []
+    for side, other in (("homeTeam", "awayTeam"), ("awayTeam", "homeTeam")):
+        t, o = g[side], g[other]
+        for p in t.get("players", []):
+            st = p.get("statistics") or {}
+            mins = parse_minutes(st.get("minutes") or st.get("minutesCalculated"))
+            if str(p.get("played", "1")) != "1" or mins <= 0:
+                continue                      # comme stats.nba.com : seulement les joueurs entres en jeu
+            rows.append(dict(
+                PLAYER_ID=int(p["personId"]), PLAYER_NAME=f"{p.get('firstName', '')} {p.get('familyName', '')}".strip() or p.get("name", ""),
+                TEAM_ID=int(t["teamId"]), TEAM_ABBREVIATION=t["teamTricode"], GAME_ID=str(g["gameId"]), GAME_DATE=date,
+                MATCHUP=f"{t['teamTricode']} vs. {o['teamTricode']}" if side == "homeTeam" else f"{t['teamTricode']} @ {o['teamTricode']}",
+                MIN=round(mins, 1), FGM=int(st.get("fieldGoalsMade", 0)), FGA=int(st.get("fieldGoalsAttempted", 0)),
+                FG3M=int(st.get("threePointersMade", 0)), FG3A=int(st.get("threePointersAttempted", 0)),
+                FTM=int(st.get("freeThrowsMade", 0)), FTA=int(st.get("freeThrowsAttempted", 0)),
+                REB=int(st.get("reboundsTotal", 0)), AST=int(st.get("assists", 0)), TOV=int(st.get("turnovers", 0)),
+                STL=int(st.get("steals", 0)), BLK=int(st.get("blocks", 0)), PTS=int(st.get("points", 0)),
+                SEASON_YEAR=season, SEASON_TYPE="Playoffs" if str(g["gameId"]).startswith("004") else "Regular Season"))
+    return rows
+
+
+def update_from_cdn(old: pd.DataFrame, playoffs: bool = False) -> pd.DataFrame:
+    """Box scores des matchs termines depuis la derniere date connue (moins 2 jours, pour corriger les retouches de la NBA), lus sur cdn.nba.com.
+    Les matchs deja presents sont reecrits et compares : on affiche combien de lignes sont identiques a stats.nba.com (controle de la source)."""
+    import requests
+    hdr = dict(UA, Referer="https://www.nba.com/", Origin="https://www.nba.com", Accept="application/json")
+    cur = season_of(today_et())
+    sch = load_schedule()
+    sch = sch[~sch.id.astype(str).str.startswith("espn")].copy()
+    sch["d"] = sch.date.dt.strftime("%Y-%m-%d")
+    kinds = ("002", "004") if playoffs else ("002",)
+    have = old[old.SEASON_YEAR == cur] if len(old) else old
+    start = ((pd.to_datetime(have.GAME_DATE).max() - pd.Timedelta(days=2)).strftime("%Y-%m-%d") if len(have)
+             else f"{cur[:4]}-10-01")
+    end = today_et().strftime("%Y-%m-%d")              # les matchs du jour TTFL en cours ne sont pas encore joues
+    todo = sch[(sch.d >= start) & (sch.d < end) & sch.id.astype(str).str[:3].isin(kinds)].sort_values("d")
+    print(f"-> box scores {cur} sur cdn.nba.com depuis le {start[8:]}/{start[5:7]} : {len(todo)} matchs")
+    rows, ok, unfinished, failed = [], 0, 0, 0
+    for _, g in todo.iterrows():
+        try:
+            r = requests.get(BOX_URL.format(gid=g.id), headers=hdr, timeout=30)
+            if r.status_code == 404:
+                unfinished += 1
+                continue
+            r.raise_for_status()
+            js = r.json()
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            if failed <= 3:
+                print(f"   ! {g.d} {g.away}@{g.home} : {type(e).__name__} {str(e)[:100]}")
+            continue
+        if int(js["game"].get("gameStatus", 0)) != 3:      # 3 = termine
+            unfinished += 1
+            continue
+        rows += cdn_box_rows(js, g.d, cur)
+        ok += 1
+        time.sleep(0.2)
+    print(f"   {ok} matchs termines lus ({len(rows)} lignes)" + (f", {unfinished} pas encore termines" if unfinished else "")
+          + (f", {failed} injoignables" if failed else ""))
+    if failed and not ok:
+        raise RuntimeError("cdn.nba.com injoignable")
+    new = pd.DataFrame(rows, columns=LOG_COLS + ["SEASON_TYPE"])
+    if len(old) and len(new):              # controle : les lignes deja connues (stats.nba.com) sont-elles identiques ?
+        key = ["PLAYER_ID", "GAME_ID"]
+        cols = ["FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "REB", "AST", "TOV", "STL", "BLK", "PTS"]
+        o2 = old.assign(GAME_ID=old.GAME_ID.astype(str))
+        m = new.merge(o2[key + cols], on=key, suffixes=("", "_o"))
+        if len(m):
+            same = (m[cols].to_numpy() == m[[c + "_o" for c in cols]].to_numpy()).all(axis=1)
+            print(f"   controle : {int(same.sum())}/{len(m)} lignes deja connues identiques a stats.nba.com")
+            for _, x in m[~same].head(5).iterrows():
+                print(f"     {x.GAME_DATE} {x.PLAYER_NAME} : TTFL {_ttfl_row({c: x[c + '_o'] for c in cols})} -> {_ttfl_row(x)}")
+    return new
+
+
 def parse_minutes(v) -> float:
     """'33:11' ou 'PT33M11.00S' ou 33.2 -> minutes (float)."""
     if v is None or (isinstance(v, float) and pd.isna(v)):
@@ -830,12 +914,23 @@ def cmd_update(a):
     except ImportError:
         sys.exit("Installe les dependances :  pip install -r requirements.txt")
     DATA.mkdir(parents=True, exist_ok=True)
+    if getattr(a, "cdn", False):
+        __import__("os").environ["TTFL_BOX_SOURCE"] = "cdn"
+    cdn = box_source() == "cdn"
+    if cdn:                                  # calendrier d'abord : il donne la liste des matchs a lire
+        print("-> calendrier")
+        try:
+            sch = fetch_schedule()
+            (DATA / "schedule.json").write_text(json.dumps(sch))
+            print(f"   {len(sch)} matchs")
+        except Exception as e:  # noqa: BLE001
+            print(f"   ! calendrier indisponible ({e}) : on utilise celui en cache")
     cur = season_of(today_et())
     seasons = [cur, prev_season(cur)] + [x for x in (getattr(a, "extra", None) or []) if x not in (cur, prev_season(cur))]   # saisons supplementaires (ex. 2024-25) : telechargees une fois
     old = load_logs()
     frames = [old] if len(old) else []
     types = ["Regular Season"] + (["Playoffs"] if a.playoffs else [])
-    for s in seasons:
+    for s in ([] if cdn else seasons):      # source cdn : box scores lus juste apres, match par match
         for st in types:
             kw = dict(season_nullable=s, season_type_nullable=st, timeout=120)
             have = old[(old.SEASON_YEAR == s) & (old.SEASON_TYPE == st)] if len(old) else old
@@ -854,10 +949,16 @@ def cmd_update(a):
             df["GAME_DATE"] = pd.to_datetime(df.GAME_DATE).dt.strftime("%Y-%m-%d")
             print(f"   {len(df)} lignes")
             frames.append(df)
+    if cdn:
+        df = update_from_cdn(old, a.playoffs)      # leve une erreur si cdn.nba.com est injoignable : la mise a jour complete echoue proprement
+        if len(df):
+            frames.append(df)
     if not frames:
         sys.exit("Aucune donnee recuperee.")
+    if cdn and len(old):
+        frames[0] = frames[0].assign(GAME_ID=frames[0].GAME_ID.astype(str))
     logs = pd.concat(frames, ignore_index=True).drop_duplicates(["PLAYER_ID", "GAME_ID"], keep="last")
-    if not a.no_verify:
+    if not a.no_verify and not cdn:
         print("-> verification des matchs recents (second service NBA)")
         try:
             logs, vstats = reconcile_recent(logs, days=3)
@@ -869,6 +970,8 @@ def cmd_update(a):
 
     print("-> postes / equipes actuelles")
     try:
+        if cdn:
+            raise LookupError("cdn")
         pi = retry(lambda: PlayerIndex(season=cur, timeout=60).get_data_frames()[0])
         pl = pd.DataFrame({
             "PLAYER_ID": pi.PERSON_ID,
@@ -880,16 +983,19 @@ def cmd_update(a):
         })
         pl.to_csv(DATA / "players.csv", index=False)
         print(f"   {len(pl)} joueurs, dont {int(pl.TEAM.notna().sum())} dans une equipe NBA")
+    except LookupError:
+        print("   liste des joueurs gardee telle quelle (stats.nba.com inaccessible d'ici ; equipe actuelle = dernier match joue)")
     except Exception as e:  # noqa: BLE001
         print(f"   ! PlayerIndex indisponible ({e}). Postes par defaut = F.")
 
-    print("-> calendrier")
-    try:
-        sch = fetch_schedule()
-        (DATA / "schedule.json").write_text(json.dumps(sch))
-        print(f"   {len(sch)} matchs")
-    except Exception as e:  # noqa: BLE001
-        print(f"   ! calendrier indisponible ({e})")
+    if not cdn:
+        print("-> calendrier")
+        try:
+            sch = fetch_schedule()
+            (DATA / "schedule.json").write_text(json.dumps(sch))
+            print(f"   {len(sch)} matchs")
+        except Exception as e:  # noqa: BLE001
+            print(f"   ! calendrier indisponible ({e})")
 
     print("-> blessures")
     inj = get_injuries(offline=False)
@@ -3057,7 +3163,7 @@ def cmd_auto(a):
     mode, why = auto_decision(now, last_full, load_schedule())
     if a.force:
         mode, why = a.force, "forcee a la main"
-    if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES"):   # GitHub : stats.nba.com bloque ses serveurs
+    if mode == "complete" and __import__("os").environ.get("TTFL_SANS_BOXSCORES") and box_source() != "cdn":   # ancien reglage GitHub sans box scores
         mode, why = "legere", why + " ; box scores fournis par le telephone"
     if a.simulation:
         print(f"Maintenant : {now:%d/%m %H:%M} (Paris). Derniere mise a jour complete : {last_full or 'jamais'}.")
@@ -3394,6 +3500,7 @@ def main():
     u = sub.add_parser("update", help="telecharge / actualise les donnees")
     u.add_argument("--playoffs", action="store_true", help="inclure aussi les box scores de Playoffs")
     u.add_argument("--no-verify", action="store_true", help="ne pas verifier les matchs recents aupres du second service")
+    u.add_argument("--cdn", action="store_true", help="box scores lus sur cdn.nba.com au lieu de stats.nba.com (automatique sur GitHub : TTFL_BOX_SOURCE=cdn)")
     u.add_argument("--extra", nargs="*", metavar="SAISON", help="telecharge aussi d'anciennes saisons (ex. --extra 2024-25), une seule fois ; sert aux backtests, sans effet sur les projections")
     u.set_defaults(fn=cmd_update)
 
