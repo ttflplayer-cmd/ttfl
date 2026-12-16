@@ -1569,11 +1569,17 @@ def build_stats(df: pd.DataFrame, cur_team: dict, names: dict, pos_map: dict, ex
     L'equipe affichee est la franchise ACTUELLE du joueur (celle de l'effectif NBA), meme s'il a joue pour une autre avant dans la saison ;
     vide s'il n'a plus de franchise. Moyennes TTFL brutes de la saison en cours (meme avec un seul match). Les moyennes 10 et 30 jours
     utilisent les memes fenetres que les cartes (jours calendaires avant le lendemain du dernier match joue).
-    exo_ok = le joueur n'est PAS dans la liste des interdits."""
+    exo_ok = le joueur n'est PAS dans la liste des interdits.
+    bp / bp_avg = nombre de matchs ou le joueur a eu le meilleur score TTFL des joueurs de SON POSTE dans son equipe ce soir-la
+    (poste actuel G/F/C, corrections comprises ; egalite = best pick pour chacun), et sa moyenne TTFL dans ces matchs."""
     cur = df[df.SEASON_YEAR == season]
     if cur.empty:
         return []
     as_of = cur.date.max() + pd.Timedelta(days=1)
+    cp = cur.assign(_pos=cur.PLAYER_ID.map(pos_map).fillna("").astype(str))
+    cp = cp[cp._pos != ""]
+    best = cp[cp.ttfl == cp.groupby(["GAME_ID", "TEAM_ABBREVIATION", "_pos"]).ttfl.transform("max")]
+    bp_n, bp_avg = best.groupby("PLAYER_ID").size().to_dict(), best.groupby("PLAYER_ID").ttfl.mean().to_dict()
     rows = []
     for pid, g in cur.groupby("PLAYER_ID"):
         team = cur_team.get(pid) or ""                # "" : sans franchise (coupe, libre)
@@ -1581,7 +1587,8 @@ def build_stats(df: pd.DataFrame, cur_team: dict, names: dict, pos_map: dict, ex
         name = names.get(pid, str(pid))
         rows.append({"id": int(pid), "name": name, "pos": pos_map.get(pid) or "", "pos_raw": (pos_extra or {}).get(pid, ("", "nba"))[0], "pos_src": (pos_extra or {}).get(pid, ("", "nba"))[1], "team": team, "n": int(len(g)),
                      "season": r1(g.ttfl.mean()), "l30": r1(w30.ttfl.mean()) if len(w30) else None, "n30": int(len(w30)),
-                     "l10": r1(w10.ttfl.mean()) if len(w10) else None, "n10": int(len(w10)), "exo_ok": norm(name) not in exo_banned})
+                     "l10": r1(w10.ttfl.mean()) if len(w10) else None, "n10": int(len(w10)), "exo_ok": norm(name) not in exo_banned,
+                     "bp": int(bp_n.get(pid, 0)), "bp_avg": r1(bp_avg[pid]) if pid in bp_avg else None})
     return sorted(rows, key=lambda r: (-r["season"], r["name"]))
 
 

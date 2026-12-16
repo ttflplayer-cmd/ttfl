@@ -810,8 +810,18 @@ function drawFoot(){
 /* ---------- page Stats ---------- */
 const noAcc = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const STATS = (ROOT.stats || []).map(r => ({...r, team: r.team || null, pos: r.pos || null, _k: noAcc(r.name)}));
-const ST_COLS = [["name", "Joueur", 1], ["pos", "Pos.", 1], ["team", "Éq.", 1], ["n", "MJ", -1], ["season", "Saison", -1], ["l30", "30 j", -1], ["l10", "10 j", -1]];
-let stSort = {k: "season", dir: -1}, stPos = "", stTeam = "", stMin = 1, stBuilt = false;
+STATS.forEach(r => { r.bp = r.bp || 0; r.bp_pct = r.n ? Math.round(100 * r.bp / r.n) : 0; });
+const ST_COLS_AVG = [["name", "Joueur", 1], ["pos", "Pos.", 1], ["team", "Éq.", 1], ["n", "MJ", -1], ["season", "Saison", -1], ["l30", "30 j", -1], ["l10", "10 j", -1]];
+const ST_COLS_BP = [["name", "Joueur", 1], ["pos", "Pos.", 1], ["team", "Éq.", 1], ["n", "MJ", -1], ["bp", "BP", -1], ["bp_pct", "% BP", -1], ["bp_avg", "Moy. BP", -1]];
+let stView = "avg";                                    // "avg" : moyennes ; "bp" : best pick de son poste dans son équipe
+try { if (localStorage.getItem("ttfl_st_view") === "bp") stView = "bp"; } catch (e) {}
+let ST_COLS = stView === "bp" ? ST_COLS_BP : ST_COLS_AVG;
+let stSort = stView === "bp" ? {k: "bp", dir: -1} : {k: "season", dir: -1}, stPos = "", stTeam = "", stMin = 1, stBuilt = false;
+function setStView(v){
+  stView = v; ST_COLS = v === "bp" ? ST_COLS_BP : ST_COLS_AVG;
+  stSort = v === "bp" ? {k: "bp", dir: -1} : {k: "season", dir: -1};
+  try { localStorage.setItem("ttfl_st_view", v); } catch (e) {}
+}
 const cmp = (a, b, k, dir) => {
   const x = a[k], y = b[k];
   if (x == null && y == null) return 0;
@@ -829,13 +839,13 @@ function buildStatsUi(){
   stBuilt = true;
   $("#stTeam").innerHTML = `<option value="">Équipes</option><option value="-">Sans équipe</option>` + [...new Set(STATS.map(r => r.team).filter(Boolean))].sort().map(t => `<option>${t}</option>`).join("");
   $("#stMin").innerHTML = [[1, "Tous les matchs"], [3, "3 matchs et plus"], [5, "5 matchs et plus"], [10, "10 matchs et plus"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
-  $("#stHead").innerHTML = ST_COLS.map(([k]) => `<th data-k="${k}"></th>`).join("");
 }
 function drawStats(){
   buildStatsUi();
+  $("#stHead").innerHTML = ST_COLS.map(([k]) => `<th data-k="${k}"></th>`).join("");
   $("#stHead").querySelectorAll("th").forEach((th, i) => { const [k, l] = ST_COLS[i]; th.textContent = l + (stSort.k === k ? (stSort.dir < 0 ? " ▾" : " ▴") : ""); });
   $("#stPos").innerHTML = [["", "Tous"], ["G", "G"], ["F", "F"], ["C", "C"]].map(([k, l]) => `<button class="pill" data-pos="${k}" aria-pressed="${stPos === k}">${l}</button>`).join("");
-  $("#stFiltBtn").innerHTML = `<button class="pill" data-t="exo" aria-pressed="${hideExo}">🍍 Exo seulement</button>`;
+  $("#stFiltBtn").innerHTML = `<button class="pill" data-t="exo" aria-pressed="${hideExo}">🍍 Exo seulement</button><button class="pill" data-t="bp" aria-pressed="${stView === "bp"}">🏅 Best pick poste</button>`;
   const q = noAcc($("#stQ").value.trim());
   const rows = STATS.filter(r => (!stPos || r.pos === stPos) && (!stTeam || (stTeam === "-" ? !r.team : r.team === stTeam)) && r.n >= stMin && !(hideExo && !r.exo_ok) && (!q || r._k.includes(q)));
   rows.sort((a, b) => cmp(a, b, stSort.k, stSort.dir) || (b.season - a.season) || a.name.localeCompare(b.name, "fr"));
@@ -843,10 +853,12 @@ function drawStats(){
   $("#stSub").innerHTML = `Saison ${esc(ROOT.meta.seasons[0])} · ${STATS.length} joueurs ont joué${noTeam ? `, dont ${noTeam} sans équipe actuellement` : ""} · dernier match joué le ${dm(ROOT.meta.data_end)}. <b>Touche un joueur pour voir tous ses matchs.</b>`;
   $("#stCount").textContent = `${rows.length} joueur${rows.length > 1 ? "s" : ""} affiché${rows.length > 1 ? "s" : ""} sur ${STATS.length}`;
   $("#stBody").innerHTML = rows.length ? rows.map(r => `<tr data-id="${r.id}"><td class="n">${r.exo_ok ? `<span class="pine" role="img" aria-label="Exo">🍍</span>` : ""}${esc(r.name)}</td>` +
-    `<td class="q">${r.pos ? esc(r.pos) : "–"}</td><td class="q">${r.team ? esc(r.team) : `<span title="Sans équipe actuellement">–</span>`}</td><td>${r.n}</td><td>${fmt(r.season)}</td>` +
-    `<td>${fmt(r.l30)}${r.l30 != null ? `<small>${r.n30} m.</small>` : ""}</td><td>${fmt(r.l10)}${r.l10 != null ? `<small>${r.n10} m.</small>` : ""}</td></tr>`).join("")
+    `<td class="q">${r.pos ? esc(r.pos) : "–"}</td><td class="q">${r.team ? esc(r.team) : `<span title="Sans équipe actuellement">–</span>`}</td><td>${r.n}</td>` +
+    (stView === "bp"
+      ? `<td>${r.bp}</td><td>${r.bp_pct}%</td><td>${fmt(r.bp_avg)}</td></tr>`
+      : `<td>${fmt(r.season)}</td><td>${fmt(r.l30)}${r.l30 != null ? `<small>${r.n30} m.</small>` : ""}</td><td>${fmt(r.l10)}${r.l10 != null ? `<small>${r.n10} m.</small>` : ""}</td></tr>`)).join("")
     : `<tr><td colspan="7" class="q" style="padding:18px">Aucun joueur ne correspond à ces filtres.</td></tr>`;
-  $("#stNote").innerHTML = `🍍 = joueur exo (il n'est pas dans la liste des ${ROOT.meta.exo_total} interdits). <b>Éq.</b> = franchise actuelle (– si le joueur n'en a plus), même s'il a joué pour une autre plus tôt dans la saison. <b>MJ</b> = matchs joués en ${esc(ROOT.meta.seasons[0])}. <b>Saison</b> = moyenne TTFL brute de la saison en cours, même avec un seul match. ` +
+  $("#stNote").innerHTML = (stView === "bp" ? `<b>🏅 Best pick poste.</b> <b>BP</b> = nombre de matchs de la saison ${esc(ROOT.meta.seasons[0])} où le joueur a eu le <b>meilleur score TTFL des joueurs de son poste (G, F ou C) dans son équipe</b> ce soir-là ; en cas d'égalité, chacun est compté. <b>% BP</b> = part de ses matchs joués. <b>Moy. BP</b> = sa moyenne TTFL dans ces matchs-là. Le poste est le poste actuel du joueur (tes corrections comprises), appliqué à toute la saison ; un joueur transféré est comparé aux joueurs de l'équipe pour laquelle il jouait ce soir-là. Touche le bouton 🏅 pour revenir aux moyennes.<br>` : "") + `🍍 = joueur exo (il n'est pas dans la liste des ${ROOT.meta.exo_total} interdits). <b>Éq.</b> = franchise actuelle (– si le joueur n'en a plus), même s'il a joué pour une autre plus tôt dans la saison. <b>MJ</b> = matchs joués en ${esc(ROOT.meta.seasons[0])}. <b>Saison</b> = moyenne TTFL brute de la saison en cours, même avec un seul match. ` +
     `<b>30 j</b> et <b>10 j</b> = moyennes brutes sur les 30 et 10 derniers jours calendaires jusqu'au dernier match joué, avec le nombre de matchs en petit : ce sont les mêmes chiffres que sur les cartes des Conseils. Touche un titre de colonne pour trier.`;
 }
 $("#stHead").addEventListener("click", e => {
@@ -874,6 +886,7 @@ function statSheetHtml(r){
     <p class="stteam">${teams}</p>
     <div class="kv kv4" style="margin-top:12px"><div><b>${r.n}</b><span>matchs</span></div><div><b>${fmt(r.season)}</b><span>saison</span></div>
       <div><b>${fmt(r.l30)}</b><span>30 j · ${r.n30} m.</span></div><div><b>${fmt(r.l10)}</b><span>10 j · ${r.n10} m.</span></div></div>
+    <p class="stteam">🏅 <b>Best pick de son poste (${r.pos ? esc(r.pos) : "?"}) dans son équipe : ${r.bp} fois</b> sur ${pl(r.n)} (${r.bp_pct} %)${r.bp ? `, avec <b>${fmt(r.bp_avg)}</b> de moyenne TTFL ces soirs-là` : ""}.</p>
     <div class="seas"><b>Saison ${esc(ROOT.meta.seasons[0])}</b><span>${pl(rows.length)} joué${rows.length > 1 ? "s" : ""}</span></div>
     <p class="hint" style="margin:0 0 8px">Du plus récent au plus ancien, avec l'équipe du joueur à chaque match.</p>${body || `<p class="hint">Aucun match enregistré pour ce joueur.</p>`}`;
 }
@@ -896,6 +909,7 @@ $("#stPills").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if ("pos" in b.dataset) stPos = b.dataset.pos;
   else if (b.dataset.t === "exo") setExo(!hideExo);
+  else if (b.dataset.t === "bp") setStView(stView === "bp" ? "avg" : "bp");
   drawStats();
 });
 
