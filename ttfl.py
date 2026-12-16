@@ -309,10 +309,12 @@ POS_OVERRIDES: dict[str, str] = {        # corrections PERMANENTES de poste (G, 
     # -> arrieres (G)
     "Luka Dončić": "G",
     # 22 nov. 2026 : poste joue comme titulaire depuis le debut de saison (python ttfl.py postes-check), valide par l'utilisateur
-    "Matisse Thybulle": "F", "Ausar Thompson": "F", "Kyshawn George": "F", "Stephon Castle": "F", "AJ Dybantsa": "G", "Brandon Miller": "G",
+    "Matisse Thybulle": "F", "Ausar Thompson": "F", "Kyshawn George": "F", "Stephon Castle": "F", "AJ Dybantsa": "G",
     "Josh Hart": "F", "Mikal Bridges": "G", "Jordan Walsh": "G", "Cooper Flagg": "G", "Herbert Jones": "G", "Caleb Martin": "F",
-    "Duncan Robinson": "G", "Ajay Mitchell": "F", "Josh Green": "F", "Karlo Matković": "C", "Anthony Black": "F", "Sidy Cissoko": "F",
+    "Ajay Mitchell": "F", "Josh Green": "F", "Karlo Matković": "C", "Anthony Black": "F", "Sidy Cissoko": "F",
     "Aday Mara": "F", "Tyrese Proctor": "F", "Chet Holmgren": "F", "Pelle Larsson": "F", "Kevin Huerter": "F",
+    # 16 dec. 2026 : demande de l'utilisateur
+    "Brandon Miller": "F", "Duncan Robinson": "F", "Jaylin Williams": "C", "Sandro Mamukelashvili": "C", "Collin Murray-Boyles": "C",
 }
 POS_ALIASES = {"G": "G", "PG": "G", "SG": "G", "GUARD": "G", "ARRIERE": "G", "F": "F", "SF": "F", "PF": "F", "FORWARD": "F", "AILIER": "F", "C": "C", "CENTER": "C", "PIVOT": "C"}
 POS_OVERRIDE_INFO: dict = {"asked": 0, "matched": 0, "changed": 0, "unmatched": [], "bad": []}
