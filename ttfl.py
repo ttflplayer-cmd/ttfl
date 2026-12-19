@@ -318,6 +318,7 @@ POS_OVERRIDES: dict[str, str] = {        # corrections PERMANENTES de poste (G, 
 }
 POS_ALIASES = {"G": "G", "PG": "G", "SG": "G", "GUARD": "G", "ARRIERE": "G", "F": "F", "SF": "F", "PF": "F", "FORWARD": "F", "AILIER": "F", "C": "C", "CENTER": "C", "PIVOT": "C"}
 POS_OVERRIDE_INFO: dict = {"asked": 0, "matched": 0, "changed": 0, "unmatched": [], "bad": []}
+TRADE_INFO: dict = {"moved": [], "espn": 0}
 
 
 def load_pos_overrides() -> dict[str, str]:
@@ -358,6 +359,60 @@ def load_players() -> pd.DataFrame:
         df.loc[hit, "POS"] = new[hit]
         df.loc[hit, "POS_SRC"] = "manuel"
     return df
+
+
+ESPN_TEAMS_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
+
+
+def refresh_espn_rosters(max_age_h: float = 0, verbose: bool = True) -> int:
+    """Effectifs actuels des 30 equipes sur ESPN -> data/rosters_espn.json [{name, team, pos}].
+    Sert a suivre les transferts (trades, signatures, joueurs coupes) sans stats.nba.com. Ne reecrit le fichier que si
+    au moins 28 equipes ont repondu. max_age_h : ne rien faire si le fichier a moins de max_age_h heures. Renvoie le nombre de joueurs."""
+    import requests
+    path = DATA / "rosters_espn.json"
+    if max_age_h and path.exists() and (time.time() - path.stat().st_mtime) < max_age_h * 3600:
+        return 0
+    teams = requests.get(ESPN_TEAMS_URL, headers=UA, timeout=20).json()["sports"][0]["leagues"][0]["teams"]
+    out, ok = [], 0
+    for t in teams:
+        tid = t["team"]["id"]
+        try:
+            js = requests.get(f"{ESPN_TEAMS_URL}/{tid}/roster", headers=UA, timeout=20).json()
+        except Exception:  # noqa: BLE001
+            continue
+        abbr = ((js.get("team") or {}).get("abbreviation") or t["team"]["abbreviation"])
+        abbr = ESPN_FIX.get(abbr, abbr)
+        ath = js.get("athletes") or []
+        if ath and isinstance(ath[0], dict) and "items" in ath[0]:      # format groupe par poste
+            ath = [x for g in ath for x in g.get("items", [])]
+        for a in ath:
+            if a.get("displayName"):
+                out.append({"name": a["displayName"], "team": abbr, "pos": ((a.get("position") or {}).get("abbreviation") or "")})
+        ok += 1
+        time.sleep(0.1)
+    if ok >= 28:
+        path.write_text(json.dumps({"date": dt.datetime.now(PARIS).strftime("%Y-%m-%d %H:%M"), "teams": ok, "players": out}, ensure_ascii=False))
+        if verbose:
+            print(f"   effectifs ESPN : {ok} equipes, {len(out)} joueurs")
+        return len(out)
+    if verbose:
+        print(f"   ! effectifs ESPN incomplets ({ok} equipes) : fichier precedent garde")
+    return 0
+
+
+def load_espn_rosters() -> dict:
+    """{nom normalise : equipe} d'apres le dernier releve ESPN ({} s'il n'existe pas)."""
+    p = DATA / "rosters_espn.json"
+    if not p.exists():
+        return {}
+    try:
+        js = json.loads(p.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+    out = {}
+    for r in js.get("players", []):
+        out.setdefault(norm(r["name"]), r["team"])
+    return out
 
 
 def load_schedule() -> pd.DataFrame:
@@ -1022,6 +1077,11 @@ def cmd_update(a):
     logs.to_csv(DATA / "logs.csv", index=False)
     print(f"OK logs.csv : {len(logs)} lignes, jusqu'au {logs.GAME_DATE.max()}")
 
+    print("-> effectifs actuels (ESPN : transferts et signatures)")
+    try:
+        refresh_espn_rosters()
+    except Exception as e:  # noqa: BLE001
+        print(f"   ! effectifs ESPN indisponibles ({type(e).__name__})")
     print("-> postes / equipes actuelles")
     try:
         if cdn:
@@ -1749,6 +1809,27 @@ def build(first: pd.Timestamp, n_days: int, offline: bool, lock_days: int, oracl
     else:
         print("  ! Liste des joueurs absente (lance 'update') : equipes deduites des derniers matchs, des joueurs partis peuvent apparaitre.")
         cur_team = df.sort_values("date").groupby("PLAYER_ID").TEAM_ABBREVIATION.last().to_dict()
+    # Transferts : l'equipe du dernier match joue cette saison l'emporte si ce match est posterieur a la liste NBA,
+    # puis l'effectif ESPN du jour (releve plus frequent, accessible depuis GitHub) l'emporte sur tout, sauf la correction a la main.
+    TRADE_INFO.update(moved=[], espn=0)
+    plist = DATA / "players.csv"
+    if len(players) and plist.exists():
+        since = pd.Timestamp(dt.datetime.fromtimestamp(plist.stat().st_mtime).date())
+        recent = df[(df.SEASON_YEAR == seasons[0]) & (df.date > since)].sort_values("date").groupby("PLAYER_ID").TEAM_ABBREVIATION.last()
+        for pid, tm in recent.items():
+            if cur_team.get(pid) and cur_team[pid] != tm:
+                TRADE_INFO["moved"].append(f"{names.get(pid, pid)} {cur_team[pid]}->{tm} (match)")
+                cur_team[pid] = tm
+    esp = load_espn_rosters()
+    if esp and not oracle:
+        TRADE_INFO["espn"] = len(esp)
+        for pid, nm in names.items():
+            tm = esp.get(norm(nm))
+            if tm and cur_team.get(pid) != tm:
+                TRADE_INFO["moved"].append(f"{nm} {cur_team.get(pid) or '-'}->{tm} (ESPN)")
+                cur_team[pid] = tm
+    if TRADE_INFO["moved"]:
+        print(f"  Equipes mises a jour (transferts) : {len(TRADE_INFO['moved'])} : " + ", ".join(TRADE_INFO["moved"][:12]))
     ov = DATA / "roster_override.csv"                    # corrections a la main : name,team (team = NONE pour exclure)
     if ov.exists():
         by_name = {norm(n): pid for pid, n in names.items()}
@@ -3266,6 +3347,10 @@ def cmd_auto(a):
                 fetch_odds([today_et()], verbose=False)
             except Exception as e:  # noqa: BLE001
                 say(f"! cotes indisponibles ({type(e).__name__})")
+            try:
+                refresh_espn_rosters(max_age_h=3, verbose=False)      # transferts : releve des effectifs ESPN toutes les 3 h
+            except Exception as e:  # noqa: BLE001
+                say(f"! effectifs ESPN indisponibles ({type(e).__name__})")
         say("rapport en cours (plusieurs minutes)")
         r = subprocess.run(py + ["report", "--days", "15", "--no-open"], cwd=HERE)
         if r.returncode != 0:
